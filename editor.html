@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG 代码编辑器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+            background-color: #1E1E1E;
+            color: #D4D4D4;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Titlebar --- */
+        .titlebar {
+            height: 42px;
+            background: #252526;
+            border-bottom: 1px solid #3C3C3C;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+            -webkit-app-region: drag;
+            flex-shrink: 0;
+        }
+
+        .titlebar-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #CCCCCC;
+            flex: 1;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .titlebar-btn {
+            -webkit-app-region: no-drag;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: #999;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+        }
+        .titlebar-btn:hover { background: #3C3C3C; color: #CCC; }
+        .titlebar-btn.close:hover { background: #E81123; color: white; }
+
+        /* --- Toolbar --- */
+        .toolbar {
+            background: #2D2D2D;
+            border-bottom: 1px solid #3C3C3C;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .toolbar-label {
+            font-size: 12px;
+            color: #888;
+            white-space: nowrap;
+        }
+
+        .toolbar-btn {
+            padding: 0 14px;
+            height: 30px;
+            border: 1px solid #3C3C3C;
+            border-radius: 5px;
+            background: #3C3C3C;
+            color: #CCCCCC;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .toolbar-btn:hover { background: #4A4A4A; border-color: #555; }
+
+        .toolbar-btn.primary { background: #4A90D9; border-color: #4A90D9; color: white; }
+        .toolbar-btn.primary:hover { background: #3A7BC8; border-color: #3A7BC8; }
+
+        .toolbar-btn.copy { background: #2D2D2D; border-color: #555; color: #D4D4D4; }
+        .toolbar-btn.copy:hover { background: #3C3C3C; border-color: #666; }
+
+        .toolbar-btn.copied { background: #27AE60; border-color: #27AE60; color: white; }
+
+        .toolbar-btn.clear { background: #2D2D2D; border-color: #555; color: #D4D4D4; }
+        .toolbar-btn.clear:hover { background: #3C3C3C; border-color: #666; }
+
+        .toolbar-btn.screenshot { background: #2D2D2D; border-color: #555; color: #D4D4D4; }
+        .toolbar-btn.screenshot:hover { background: #3C3C3C; border-color: #666; }
+
+        .toolbar-btn.done { background: #27AE60; border-color: #27AE60; color: white; }
+
+        .screenshot-canvas { display: none; }
+
+        .toolbar-sep {
+            width: 1px;
+            height: 20px;
+            background: #3C3C3C;
+        }
+
+        .toolbar-spacer { flex: 1; }
+
+        .size-info {
+            font-size: 11px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        /* --- Main split --- */
+        .main {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- Code pane --- */
+        .code-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-right: 1px solid #3C3C3C;
+        }
+
+        .code-header {
+            background: #2D2D2D;
+            padding: 6px 16px;
+            font-size: 12px;
+            color: #888;
+            border-bottom: 1px solid #3C3C3C;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .code-header-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4A90D9;
+            flex-shrink: 0;
+        }
+
+        .code-wrapper {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Line numbers */
+        .line-numbers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 48px;
+            height: 100%;
+            background: #1E1E1E;
+            border-right: 1px solid #2D2D2D;
+            padding: 12px 8px 12px 0;
+            text-align: right;
+            font-family: "Consolas", "Microsoft YaHei UI", monospace;
+            font-size: 13px;
+            color: #5A5A5A;
+            line-height: 1.6;
+            user-select: none;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .code-area {
+            position: absolute;
+            top: 0;
+            left: 48px;
+            right: 0;
+            bottom: 0;
+            padding: 12px 16px;
+            font-family: "Consolas", "Microsoft YaHei UI", monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #D4D4D4;
+            background: #1E1E1E;
+            border: none;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow: auto;
+            tab-size: 2;
+            caret-color: #AEAFAD;
+            word-wrap: normal;
+        }
+
+        .code-area::selection {
+            background: #264F78;
+        }
+
+        .code-area::placeholder { color: #5A5A5A; }
+
+        /* --- Preview pane --- */
+        .preview-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #252526;
+        }
+
+        .preview-header {
+            background: #2D2D2D;
+            padding: 6px 16px;
+            font-size: 12px;
+            color: #888;
+            border-bottom: 1px solid #3C3C3C;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .preview-header-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #27AE60;
+            flex-shrink: 0;
+        }
+
+        .preview-area {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #ffffff;
+        }
+
+        .preview-area img,
+        .preview-area svg {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .preview-placeholder {
+            text-align: center;
+            color: #444;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .preview-placeholder small { display: block; font-size: 11px; color: #333; }
+
+        .preview-error {
+            text-align: center;
+            color: #E74C3C;
+            font-size: 13px;
+            padding: 20px;
+            background: #1E1E1E;
+            border-radius: 8px;
+            border: 1px solid #E74C3C33;
+            max-width: 500px;
+        }
+        .preview-error-title { font-weight: 600; margin-bottom: 8px; }
+        .preview-error-msg { color: #999; font-size: 12px; word-break: break-all; text-align: left; }
+
+        /* --- Resizer --- */
+        .resizer {
+            width: 4px;
+            background: #3C3C3C;
+            cursor: col-resize;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .resizer:hover, .resizer.dragging { background: #4A90D9; }
+
+        /* --- Scrollbar styling --- */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #1E1E1E; }
+        ::-webkit-scrollbar-thumb { background: #424242; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        ::-webkit-scrollbar-corner { background: #1E1E1E; }
+    </style>
+</head>
+<body>
+    <div class="titlebar">
+        <span class="titlebar-title">SVG 代码编辑器</span>
+        <button class="titlebar-btn close" id="closeBtn" title="关闭">&times;</button>
+    </div>
+
+    <div class="toolbar">
+        <span class="toolbar-label">SVG 代码编辑器</span>
+        <div class="toolbar-sep"></div>
+        <button class="toolbar-btn primary" id="insertSvgTagBtn">插入 &lt;svg&gt; 模板</button>
+        <button class="toolbar-btn" id="autoFormatBtn">格式化代码</button>
+        <div class="toolbar-sep"></div>
+        <button class="toolbar-btn copy" id="copyBtn">复制代码</button>
+        <button class="toolbar-btn clear" id="clearBtn">清空</button>
+        <div class="toolbar-sep"></div>
+        <button class="toolbar-btn screenshot" id="screenshotBtn">截图</button>
+        <div class="toolbar-spacer"></div>
+        <span class="size-info" id="sizeInfo">0 行 · 0 字符</span>
+    </div>
+
+    <div class="main">
+        <div class="code-pane" id="codePane">
+            <div class="code-header">
+                <span class="code-header-dot"></span>
+                <span>SVG 代码</span>
+            </div>
+            <div class="code-wrapper">
+                <div class="line-numbers" id="lineNumbers">1</div>
+                <textarea
+                    class="code-area"
+                    id="codeArea"
+                    spellcheck="false"
+                    placeholder="在此编写 SVG 代码，实时预览..."
+                ></textarea>
+            </div>
+        </div>
+
+        <div class="resizer" id="resizer"></div>
+
+        <div class="preview-pane">
+            <div class="preview-header">
+                <span class="preview-header-dot"></span>
+                <span>实时预览</span>
+            </div>
+            <div class="preview-area" id="previewArea">
+                <div class="preview-placeholder" id="previewPlaceholder">
+                    开始输入 SVG 代码以查看预览
+                    <small>支持 &lt;svg&gt;、&lt;img&gt;（data URL / http）、PNG / JPG 等格式</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas class="screenshot-canvas" id="screenshotCanvas"></canvas>
+
+    <script>
+        const codeArea = document.getElementById('codeArea');
+        const lineNumbers = document.getElementById('lineNumbers');
+        const previewArea = document.getElementById('previewArea');
+        const previewPlaceholder = document.getElementById('previewPlaceholder');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const autoFormatBtn = document.getElementById('autoFormatBtn');
+        const insertSvgTagBtn = document.getElementById('insertSvgTagBtn');
+        const sizeInfo = document.getElementById('sizeInfo');
+        const closeBtn = document.getElementById('closeBtn');
+        const resizer = document.getElementById('resizer');
+        const codePane = document.getElementById('codePane');
+
+        let updateTimer = null;
+
+        // --- Live update ---
+        function scheduleUpdate() {
+            clearTimeout(updateTimer);
+            updateTimer = setTimeout(renderPreview, 150);
+        }
+
+        function renderPreview() {
+            const raw = codeArea.value;
+            const lines = raw.split('\n').length;
+            const chars = raw.length;
+            sizeInfo.textContent = `${lines} 行 · ${chars} 字符`;
+
+            if (!raw.trim()) {
+                clearPreview();
+                return;
+            }
+
+            previewPlaceholder.style.display = 'none';
+
+            // Try SVG first
+            if (raw.trim().startsWith('<svg') || raw.trim().startsWith('<!DOCTYPE svg')) {
+                try {
+                    renderSvg(raw);
+                    return;
+                } catch (e) {
+                    // fall through to img
+                }
+            }
+
+            // Treat as img src
+            renderImage(raw.trim());
+        }
+
+        function renderSvg(svgText) {
+            // Sanitize: remove script tags for safety
+            const safe = svgText.replace(/<script[\s\S]*?<\/script>/gi, '');
+
+            const blob = new Blob([safe], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+
+            let img = previewArea.querySelector('svg, img');
+            if (!img || img.tagName === 'IMG') {
+                if (img) img.remove();
+                img = document.createElement('img');
+                img.id = 'previewImg';
+                previewArea.innerHTML = '';
+                previewArea.appendChild(img);
+            } else {
+                previewArea.removeChild(img);
+                img = document.createElement('img');
+                img.id = 'previewImg';
+                previewArea.innerHTML = '';
+                previewArea.appendChild(img);
+            }
+            img.src = url;
+            img.onerror = () => {
+                img.remove();
+                showError('SVG 渲染失败', svgText);
+            };
+        }
+
+        function renderImage(src) {
+            let container = previewArea.querySelector('svg');
+            if (container) container.remove();
+            let img = previewArea.querySelector('img');
+            if (!img) {
+                img = document.createElement('img');
+                previewArea.innerHTML = '';
+                previewArea.appendChild(img);
+            }
+            img.src = src;
+            img.onerror = () => showError('图片加载失败', '无法加载该图片 URL 或 Data URL');
+            img.onload = () => {
+                const existingError = previewArea.querySelector('.preview-error');
+                if (existingError) existingError.remove();
+            };
+        }
+
+        function showError(title, msg) {
+            const existing = previewArea.querySelector('.preview-error');
+            if (existing) existing.remove();
+            const el = document.createElement('div');
+            el.className = 'preview-error';
+            el.innerHTML = `<div class="preview-error-title">${title}</div><div class="preview-error-msg">${escapeHtml(msg)}</div>`;
+            previewArea.innerHTML = '';
+            previewArea.appendChild(el);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function clearPreview() {
+            previewArea.innerHTML = '';
+            const ph = document.createElement('div');
+            ph.className = 'preview-placeholder';
+            ph.innerHTML = '开始输入 SVG 代码以查看预览<small>支持 &lt;svg&gt;、&lt;img&gt;（data URL / http）、PNG / JPG 等格式</small>';
+            previewArea.appendChild(ph);
+            sizeInfo.textContent = '0 行 · 0 字符';
+        }
+
+        // --- Line numbers ---
+        function updateLineNumbers() {
+            const lines = codeArea.value.split('\n').length;
+            let html = '';
+            for (let i = 1; i <= lines; i++) {
+                html += i + '<br>';
+            }
+            lineNumbers.innerHTML = html;
+        }
+
+        codeArea.addEventListener('input', () => {
+            updateLineNumbers();
+            scheduleUpdate();
+        });
+
+        codeArea.addEventListener('scroll', () => {
+            lineNumbers.style.transform = `translateY(-${codeArea.scrollTop}px)`;
+        });
+
+        codeArea.addEventListener('keydown', (e) => {
+            // Tab inserts 2 spaces
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = codeArea.selectionStart;
+                const end = codeArea.selectionEnd;
+                codeArea.value = codeArea.value.substring(0, start) + '  ' + codeArea.value.substring(end);
+                codeArea.selectionStart = codeArea.selectionEnd = start + 2;
+                updateLineNumbers();
+                scheduleUpdate();
+            }
+
+            // Ctrl+/ toggle comment on current line
+            if (e.ctrlKey && e.key === '/') {
+                e.preventDefault();
+                toggleLineComment();
+            }
+        });
+
+        // --- Copy button ---
+        copyBtn.addEventListener('click', async () => {
+            const text = codeArea.value.trim();
+            if (!text) {
+                const original = copyBtn.textContent;
+                copyBtn.textContent = '内容为空';
+                setTimeout(() => { copyBtn.textContent = original; }, 1000);
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText('```svg\n' + text + '\n```');
+                copyBtn.textContent = '已复制';
+                copyBtn.classList.add('copied');
+                setTimeout(() => {
+                    copyBtn.textContent = '复制代码';
+                    copyBtn.classList.remove('copied');
+                }, 1500);
+            } catch (err) {
+                const original = copyBtn.textContent;
+                copyBtn.textContent = '复制失败';
+                setTimeout(() => { copyBtn.textContent = original; }, 1500);
+            }
+        });
+
+        // --- Clear button ---
+        clearBtn.addEventListener('click', () => {
+            codeArea.value = '';
+            updateLineNumbers();
+            clearPreview();
+        });
+
+        // --- Auto format ---
+        autoFormatBtn.addEventListener('click', () => {
+            const raw = codeArea.value;
+            if (!raw.trim()) return;
+            try {
+                const formatted = prettyPrintXml(raw);
+                codeArea.value = formatted;
+                updateLineNumbers();
+                renderPreview();
+            } catch (e) {
+                const original = autoFormatBtn.textContent;
+                autoFormatBtn.textContent = '格式化失败';
+                setTimeout(() => { autoFormatBtn.textContent = original; }, 1500);
+            }
+        });
+
+        function prettyPrintXml(xml) {
+            let formatted = '';
+            let indent = 0;
+            const tab = '  ';
+            xml = xml.replace(/>\s*</g, '><').trim();
+            const parts = xml.split(/(<[^>]+>)/g).filter(Boolean);
+            for (const part of parts) {
+                const t = part.trim();
+                if (!t) continue;
+                if (t.startsWith('</')) {
+                    indent = Math.max(0, indent - 1);
+                    formatted += tab.repeat(indent) + t + '\n';
+                } else if (t.startsWith('<?') || t.startsWith('<!')) {
+                    formatted += tab.repeat(indent) + t + '\n';
+                } else if (t.match(/^<\w+[^>]*[^\/]>$/) && !t.endsWith('/>')) {
+                    formatted += tab.repeat(indent) + t + '\n';
+                    indent++;
+                } else {
+                    formatted += tab.repeat(indent) + t + '\n';
+                }
+            }
+            return formatted.trim();
+        }
+
+        // --- Toggle line comment: Ctrl+/ ---
+        function toggleLineComment() {
+            const start = codeArea.selectionStart;
+            const end = codeArea.selectionEnd;
+            const value = codeArea.value;
+
+            // 找到当前行（支持光标在行尾 newline 前的情况）
+            const lineStart = start === 0 ? 0 : value.lastIndexOf('\n', start - 1) + 1;
+            const afterLineEnd = value.indexOf('\n', end);
+            const lineEnd = afterLineEnd === -1 ? value.length : afterLineEnd;
+
+            const fullLine = value.substring(lineStart, lineEnd);
+
+            // 提取行首缩进（全部空格/Tab）
+            const indentMatch = fullLine.match(/^([ \t]*)/);
+            const indent = indentMatch ? indentMatch[1] || '' : '';
+            const lineContent = fullLine.substring(indent.length);
+
+            const commentStart = '<!-- ';
+            const commentEnd = ' -->';
+
+            if (lineContent.startsWith(commentStart) && lineContent.endsWith(commentEnd)) {
+                // 取消注释：还原缩进 + 原始内容
+                const inner = lineContent.substring(commentStart.length, lineContent.length - commentEnd.length);
+                codeArea.setRangeText(inner, lineStart + indent.length, lineEnd, 'end');
+            } else {
+                // 添加注释：缩进 + <!-- + 内容 + -->
+                const commented = indent + commentStart + lineContent + commentEnd;
+                codeArea.setRangeText(commented, lineStart, lineEnd, 'end');
+            }
+
+            updateLineNumbers();
+            scheduleUpdate();
+        }
+
+        // --- Insert SVG template ---
+        insertSvgTagBtn.addEventListener('click', () => {
+            const template = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- 在这里编写 SVG 内容 -->
+</svg>`;
+            const start = codeArea.selectionStart;
+            const before = codeArea.value.substring(0, start);
+            const after = codeArea.value.substring(codeArea.selectionEnd);
+            codeArea.value = before + template + after;
+            codeArea.selectionStart = codeArea.selectionEnd = start + template.length;
+            updateLineNumbers();
+            renderPreview();
+            codeArea.focus();
+        });
+
+        // --- Resizer ---
+        let resizing = false;
+        let startX = 0;
+        let startWidth = 0;
+
+        resizer.addEventListener('mousedown', (e) => {
+            resizing = true;
+            startX = e.clientX;
+            startWidth = codePane.offsetWidth;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!resizing) return;
+            const dx = e.clientX - startX;
+            const newWidth = Math.max(200, startWidth + dx);
+            const totalWidth = document.querySelector('.main').offsetWidth;
+            const maxWidth = totalWidth - 200;
+            codePane.style.flex = 'none';
+            codePane.style.width = Math.min(newWidth, maxWidth) + 'px';
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (resizing) {
+                resizing = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        });
+
+        // --- Close button ---
+        closeBtn.addEventListener('click', () => {
+            window.close();
+        });
+
+        // --- Screenshot button ---
+        const screenshotBtn = document.getElementById('screenshotBtn');
+        const screenshotCanvas = document.getElementById('screenshotCanvas');
+
+        screenshotBtn.addEventListener('click', async () => {
+            const svgImg = previewArea.querySelector('img#previewImg');
+            const svgEl = previewArea.querySelector('svg');
+
+            if (!svgImg && !svgEl) {
+                const orig = screenshotBtn.textContent;
+                screenshotBtn.textContent = '无内容';
+                setTimeout(() => { screenshotBtn.textContent = orig; }, 1000);
+                return;
+            }
+
+            let width, height, dataUrl;
+
+            if (svgImg && svgImg.src && svgImg.src.startsWith('blob:')) {
+                width = svgImg.naturalWidth || svgImg.width || 400;
+                height = svgImg.naturalHeight || svgImg.height || 400;
+                dataUrl = svgImg.src;
+            } else if (svgEl) {
+                const vb = svgEl.getAttribute('viewBox');
+                if (vb) {
+                    const parts = vb.trim().split(/\s+/);
+                    width = parseFloat(parts[2]) || 400;
+                    height = parseFloat(parts[3]) || 400;
+                } else {
+                    width = parseFloat(svgEl.getAttribute('width')) || 400;
+                    height = parseFloat(svgEl.getAttribute('height')) || 400;
+                }
+                const serializer = new XMLSerializer();
+                const svgStr = serializer.serializeToString(svgEl);
+                const safe = svgStr.replace(/<script[\s\S]*?<\/script>/gi, '');
+                const blob = new Blob([safe], { type: 'image/svg+xml' });
+                dataUrl = URL.createObjectURL(blob);
+            } else {
+                return;
+            }
+
+            screenshotCanvas.width = width;
+            screenshotCanvas.height = height;
+            const ctx = screenshotCanvas.getContext('2d');
+
+            const img = new Image();
+            img.onload = async () => {
+                ctx.clearRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+                URL.revokeObjectURL(dataUrl);
+
+                const pngUrl = screenshotCanvas.toDataURL('image/png');
+                const binary = atob(pngUrl.split(',')[1]);
+                const array = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) array[i] = binary.charCodeAt(i);
+                const blob = new Blob([array], { type: 'image/png' });
+
+                try {
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]);
+                    const orig = screenshotBtn.textContent;
+                    screenshotBtn.textContent = '已复制';
+                    screenshotBtn.classList.add('done');
+                    setTimeout(() => {
+                        screenshotBtn.textContent = orig;
+                        screenshotBtn.classList.remove('done');
+                    }, 1500);
+                } catch (err) {
+                    const orig = screenshotBtn.textContent;
+                    screenshotBtn.textContent = '失败';
+                    setTimeout(() => { screenshotBtn.textContent = orig; }, 1500);
+                }
+            };
+            img.onerror = () => {
+                const orig = screenshotBtn.textContent;
+                screenshotBtn.textContent = '失败';
+                setTimeout(() => { screenshotBtn.textContent = orig; }, 1500);
+            };
+            img.src = dataUrl;
+        });
+
+        // --- Paste: strip trailing ```<|user|> ---
+        codeArea.addEventListener('paste', (e) => {
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            if (!pastedText) return;
+            const trimmed = pastedText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            if (trimmed.endsWith('```<|user|>') || trimmed.endsWith('```<|user|>\n')) {
+                e.preventDefault();
+                const cleaned = trimmed.replace(/\n?```<\|user\|>\s*$/, '');
+                const start = codeArea.selectionStart;
+                const end = codeArea.selectionEnd;
+                codeArea.setRangeText(cleaned, start, end, 'end');
+                updateLineNumbers();
+                scheduleUpdate();
+            }
+        });
+
+        // --- Initial state ---
+        updateLineNumbers();
+    </script>
+</body>
+</html>

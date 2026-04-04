@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG 图片保存工具</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+            background-color: #F5F7FA;
+            color: #2C3E50;
+            min-height: 100vh;
+            padding: 20px;
+            user-select: none;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2C3E50;
+            padding-left: 8px;
+            border-left: 4px solid #4A90D9;
+            white-space: nowrap;
+        }
+
+        .btn-icon {
+            border: none;
+            background: none;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .btn-icon:hover { background: rgba(0,0,0,0.08); }
+        .btn-icon img {
+            width: 26px;
+            height: 26px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .btn-editor {
+            background: #2C3E50;
+            color: #FFFFFF;
+            height: 34px;
+            padding: 0 16px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .btn-editor:hover { background: #34495E; }
+
+        .btn {
+            padding: 0 18px;
+            height: 38px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-primary { background: #4A90D9; color: #FFFFFF; }
+        .btn-primary:hover { background: #3A7BC8; }
+
+        .btn-import {
+            background: #8E44AD;
+            color: #FFFFFF;
+            font-size: 13px;
+        }
+        .btn-import:hover { background: #7D3C98; }
+
+        .btn-save {
+            background: #27AE60;
+            color: #FFFFFF;
+            height: 38px;
+            padding: 0 28px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .btn-save:hover:not(:disabled) { background: #2ECC71; }
+        .btn-save:disabled { background: #B0B0B0; cursor: not-allowed; }
+
+        .btn-copy {
+            background: #E67E22;
+            color: #FFFFFF;
+            height: 32px;
+            padding: 0 12px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 8px;
+        }
+        .btn-copy:hover { background: #D35400; }
+        .btn-copy:active { background: #BA4A00; }
+
+        .btn-gemini {
+            background: #8E44AD;
+            color: #FFFFFF;
+            height: 32px;
+            padding: 0 12px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .btn-gemini:hover { background: #7D3C98; }
+        .btn-gemini:active { background: #6C3483; }
+
+        .btn-pin {
+            background: #2C3E50;
+            color: #FFFFFF;
+            height: 32px;
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-pin:hover { background: #34495E; }
+        .btn-pin.active { background: #E74C3C; }
+        .btn-pin.active:hover { background: #C0392B; }
+
+        .path-section {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .path-label { font-size: 14px; font-weight: 500; white-space: nowrap; }
+
+        .path-input-wrapper {
+            flex: 1;
+            height: 38px;
+            border: 2px dashed #E0E0E0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #FAFAFA;
+        }
+
+        .path-input-wrapper:hover { border-color: #4A90D9; background: #EBF5FF; }
+        .path-input-wrapper.has-path { border-style: solid; border-color: #D0D0D0; cursor: default; }
+
+        .path-placeholder { font-size: 13px; color: #A0A0A0; pointer-events: none; }
+        .has-path .path-placeholder { display: none; }
+
+        .path-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            color: #555;
+        }
+        .path-input:focus { outline: none; }
+
+        .folder-number-wrapper {
+            display: flex;
+            align-items: center;
+            background: #FFFFFF;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .folder-number-label {
+            font-size: 12px;
+            color: #888;
+            padding: 0 10px;
+            white-space: nowrap;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            background: #F8F9FA;
+            border-right: 1px solid #E0E0E0;
+        }
+
+        .folder-number-input {
+            width: 52px;
+            height: 38px;
+            border: none;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2C3E50;
+            font-family: inherit;
+            background: transparent;
+        }
+        .folder-number-input:focus { outline: none; background: #F0F7FF; }
+
+        .number-btn {
+            width: 30px;
+            height: 38px;
+            border: none;
+            background: #F0F0F0;
+            color: #555;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .number-btn:hover { background: #E0E0E0; }
+        .number-btn:active { background: #D0D0D0; }
+
+        /* --- Image Library --- */
+        .library-section {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .library-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .library-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #2C3E50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .library-count {
+            font-size: 11px;
+            background: #E8F4FD;
+            color: #4A90D9;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 400;
+        }
+
+        .library-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-clear-library {
+            padding: 0 14px;
+            height: 32px;
+            background: #F0F0F0;
+            color: #666;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+        .btn-clear-library:hover { background: #E0E0E0; }
+
+        .library-area {
+            min-height: 100px;
+            border: 2px dashed #E0E0E0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .library-area.has-items {
+            border-style: solid;
+            border-color: #E0E0E0;
+            display: block;
+            padding: 10px;
+        }
+
+        .library-placeholder {
+            text-align: center;
+            color: #A0A0A0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .library-placeholder small { display: block; font-size: 11px; color: #C0C0C0; margin-top: 4px; }
+
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 8px;
+        }
+
+        .library-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: grab;
+            border: 2px solid transparent;
+            transition: border-color 0.15s, transform 0.15s;
+            background: #F5F5F5;
+        }
+
+        .library-item:hover {
+            border-color: #4A90D9;
+            transform: scale(1.03);
+        }
+
+        .library-item:active {
+            cursor: grabbing;
+        }
+
+        .library-item.selected {
+            border-color: #27AE60;
+        }
+
+        .library-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .library-item-name {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.55);
+            color: #FFF;
+            font-size: 9px;
+            padding: 2px 4px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+        }
+
+        .library-item-del {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 18px;
+            height: 18px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .library-item:hover .library-item-del { display: flex; }
+        .library-item-del:hover { background: rgba(200,0,0,0.7); }
+
+        .drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            border: 2px solid #4A90D9;
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.1s;
+        }
+        .drag-ghost.visible { opacity: 1; }
+        .drag-ghost img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Images Section --- */
+        .images-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .image-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card-label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 11px;
+            background: #E8F4FD;
+            color: #4A90D9;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 400;
+        }
+
+        .drop-zone {
+            height: 230px;
+            border: 2px dashed #D0D0D0;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #FAFAFA;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .drop-zone:hover { border-color: #4A90D9; background: #EBF5FF; }
+        .drop-zone.drag-over { border-color: #27AE60; background: #E8F8F0; border-width: 3px; }
+        .drop-zone.has-image { border-style: solid; border-color: #D0D0D0; }
+
+        .drop-zone-icon { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.35; }
+
+        .drop-zone-text { font-size: 13px; color: #999; text-align: center; line-height: 1.5; }
+        .drop-zone-text small { display: block; font-size: 11px; color: #BBB; margin-top: 4px; }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+        .has-image .preview-image { display: block; }
+        .has-image .drop-zone-placeholder { display: none; }
+
+        .clear-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            line-height: 1;
+        }
+        .clear-btn:hover { background: rgba(0,0,0,0.75); }
+        .has-image .clear-btn { display: flex; }
+
+        /* --- Text --- */
+        .text-section {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .text-label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .svg-badge {
+            font-size: 11px;
+            background: #FFF3E0;
+            color: #E67E22;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 400;
+        }
+
+        .text-area {
+            width: 100%;
+            height: 40px;
+            padding: 6px 12px;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: "Consolas", "Microsoft YaHei UI", monospace;
+            color: #2C3E50;
+            resize: vertical;
+            transition: border-color 0.2s;
+            background: #FAFAFA;
+            user-select: text;
+        }
+        .text-area:focus { outline: none; border-color: #4A90D9; background: #FFFFFF; height: 120px; }
+        .text-area::placeholder { color: #A0A0A0; }
+
+        .status-message {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 99999;
+            pointer-events: none;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        .status-message.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .status-message.success { background: #27AE60; color: #FFFFFF; }
+        .status-message.error { background: #E74C3C; color: #FFFFFF; }
+
+        .file-input { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1 class="app-title">SVG 图片保存工具</h1>
+                <button class="btn btn-editor" id="openEditorBtn">SVG 代码编辑器</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <button class="btn-icon" id="doubaoBtn" title="豆包">
+                    <img src="doubao.png" alt="豆包">
+                </button>
+                <button class="btn-icon" id="geminiBtn" title="Gemini">
+                    <img src="gemini.png" alt="Gemini">
+                </button>
+                <button class="btn btn-copy" id="copyBtn">提示词</button>
+                <button class="btn btn-pin" id="pinBtn" title="窗口置顶">📌</button>
+                <button class="btn btn-save" id="saveBtn" disabled>保存</button>
+            </div>
+        </div>
+
+        <div class="path-section">
+            <span class="path-label">保存路径</span>
+            <div class="path-input-wrapper" id="pathWrapper">
+                <span class="path-placeholder">点击选择保存路径</span>
+                <input type="text" id="pathInput" class="path-input" readonly>
+            </div>
+            <button class="btn btn-primary" id="selectPathBtn">选择路径</button>
+            <div class="folder-number-wrapper">
+                <span class="folder-number-label">文件夹</span>
+                <button class="number-btn" id="decreaseBtn">-</button>
+                <input type="number" class="folder-number-input" id="folderNumber" value="1" min="1">
+                <button class="number-btn" id="increaseBtn">+</button>
+            </div>
+        </div>
+
+        <!-- SVG Text Section -->
+        <div class="text-section">
+            <div class="text-label">SVG 文本内容 <span class="svg-badge">svg.txt</span></div>
+            <textarea class="text-area" id="svgText" placeholder="在此粘贴 SVG 代码..."></textarea>
+        </div>
+
+        <!-- Library Section -->
+        <div class="library-section">
+            <div class="library-header">
+                <div class="library-title">
+                    图片库
+                    <span class="library-count" id="libraryCount">0 张</span>
+                </div>
+                <div class="library-actions">
+                    <button class="btn btn-clear-library" id="clearLibraryBtn">清空</button>
+                    <button class="btn btn-import" id="importBtn">批量导入图片</button>
+                </div>
+            </div>
+            <div class="library-area" id="libraryArea">
+                <div class="library-placeholder" id="libraryPlaceholder">
+                    点击上方「批量导入图片」选择图片
+                    <small>支持 JPG, PNG, GIF, WEBP, BMP · 可拖入下方左侧/右侧区域</small>
+                </div>
+                <div class="library-grid" id="libraryGrid" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="images-section">
+            <div class="image-card">
+                <div class="card-label">左侧图片 <span class="badge">原图</span></div>
+                <div class="drop-zone" id="leftDropZone">
+                    <button class="clear-btn" id="clearLeftBtn">&times;</button>
+                    <div class="drop-zone-placeholder">
+                        <svg class="drop-zone-icon" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <div class="drop-zone-text">拖入图片库中的缩略图<small></div>
+                    </div>
+                    <img class="preview-image" id="leftPreview" alt="">
+                </div>
+                <input type="file" class="file-input" id="leftFileInput" accept="image/*" multiple>
+            </div>
+
+            <div class="image-card">
+                <div class="card-label">右侧图片 <span class="badge">svg渲染图</span></div>
+                <div class="drop-zone" id="rightDropZone">
+                    <button class="clear-btn" id="clearRightBtn">&times;</button>
+                    <div class="drop-zone-placeholder">
+                        <svg class="drop-zone-icon" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <div class="drop-zone-text">拖入图片库中的缩略图<small></div>
+                    </div>
+                    <img class="preview-image" id="rightPreview" alt="">
+                </div>
+                <input type="file" class="file-input" id="rightFileInput" accept="image/*" multiple>
+            </div>
+        </div>
+
+        </div>
+    </div>
+
+    <!-- Drag ghost element -->
+    <div class="drag-ghost" id="dragGhost"><img id="dragGhostImg" alt=""></div>
+
+    <div class="status-message" id="statusMessage"></div>
+
+    <script>
+        // --- State ---
+        let selectedPath = '';
+        let leftImageData = null;
+        let rightImageData = null;
+        let leftOriginalPath = '';
+        let rightOriginalPath = '';
+        let leftUsedLibIdx = -1;
+        let rightUsedLibIdx = -1;
+        let libraryImages = []; // { dataUrl, fileName, filePath }
+
+        // --- DOM ---
+        const pathInput = document.getElementById('pathInput');
+        const pathWrapper = document.getElementById('pathWrapper');
+        const selectPathBtn = document.getElementById('selectPathBtn');
+        const leftDropZone = document.getElementById('leftDropZone');
+        const rightDropZone = document.getElementById('rightDropZone');
+        const leftFileInput = document.getElementById('leftFileInput');
+        const rightFileInput = document.getElementById('rightFileInput');
+        const leftPreview = document.getElementById('leftPreview');
+        const rightPreview = document.getElementById('rightPreview');
+        const clearLeftBtn = document.getElementById('clearLeftBtn');
+        const clearRightBtn = document.getElementById('clearRightBtn');
+        const svgTextArea = document.getElementById('svgText');
+        const saveBtn = document.getElementById('saveBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // --- Global paste handler (window-local Ctrl+V) ---
+        document.addEventListener('keydown', async (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
+                const active = document.activeElement;
+                if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                    return;
+                }
+                e.preventDefault();
+                await doPaste();
+            }
+        });
+
+
+        // --- Core paste logic (shared by both paths) ---
+        async function doPaste() {
+            let pasted = false;
+
+            // Try to read image from clipboard first
+            try {
+                const items = await navigator.clipboard.read();
+                for (const item of items) {
+                    for (const type of item.types) {
+                        if (type.startsWith('image/')) {
+                            const blob = await item.getType(type);
+                            const reader = new FileReader();
+                            reader.onload = (ev) => {
+                                const dataUrl = ev.target.result;
+                                const existing = libraryImages.find(img => img.dataUrl === dataUrl);
+                                if (existing) return;
+                                const ext = type.replace('image/', '');
+                                const fileName = `剪贴板图片.${ext === 'jpeg' ? 'jpg' : ext}`;
+                                libraryImages.push({ dataUrl, fileName, filePath: '' });
+                                renderLibrary();
+                                showStatus('图片已添加到图片库', 'success');
+                            };
+                            reader.readAsDataURL(blob);
+                            pasted = true;
+                            return;
+                        }
+                    }
+                }
+            } catch (_) {}
+
+            // Fall back to text if no image was pasted
+            if (!pasted) {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text) {
+                        svgTextArea.value = text;
+                        svgTextArea.dispatchEvent(new Event('input'));
+                    }
+                } catch (err) {
+                    // clipboard access denied, ignore
+                }
+            }
+        }
+
+        // --- Pin button (always on top) ---
+        document.getElementById('pinBtn').addEventListener('click', async () => {
+            const pinned = await window.electronAPI.toggleAlwaysOnTop();
+            const btn = document.getElementById('pinBtn');
+            if (pinned) {
+                btn.classList.add('active');
+                btn.textContent = '📌';
+                btn.title = '取消置顶';
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = '📌';
+                btn.title = '窗口置顶';
+            }
+        });
+
+        // --- Gemini button (open Chrome) ---
+        document.getElementById('geminiBtn').addEventListener('click', () => {
+            window.electronAPI.openUrl('https://gemini.google.com/app', true);
+        });
+
+        // --- Doubao button (open default browser) ---
+        document.getElementById('doubaoBtn').addEventListener('click', () => {
+            window.electronAPI.openUrl('https://www.doubao.com/chat', false);
+        });
+        document.getElementById('openEditorBtn').addEventListener('click', () => {
+            window.electronAPI.openEditor();
+        });
+        const folderNumberInput = document.getElementById('folderNumber');
+        const increaseBtn = document.getElementById('increaseBtn');
+        const decreaseBtn = document.getElementById('decreaseBtn');
+        const importBtn = document.getElementById('importBtn');
+        const clearLibraryBtn = document.getElementById('clearLibraryBtn');
+        const libraryArea = document.getElementById('libraryArea');
+        const libraryPlaceholder = document.getElementById('libraryPlaceholder');
+        const libraryGrid = document.getElementById('libraryGrid');
+        const libraryCount = document.getElementById('libraryCount');
+        const dragGhost = document.getElementById('dragGhost');
+        const dragGhostImg = document.getElementById('dragGhostImg');
+
+        // --- Utilities ---
+        function showStatus(msg, type) {
+            statusMessage.textContent = msg;
+            statusMessage.className = 'status-message ' + type;
+            setTimeout(() => statusMessage.classList.add('show'), 10);
+            setTimeout(() => statusMessage.classList.remove('show'), 3500);
+        }
+
+        function updateSaveButton() {
+            saveBtn.disabled = !selectedPath || (!leftImageData && !rightImageData);
+        }
+
+        function setPath(dirPath) {
+            selectedPath = dirPath;
+            pathInput.value = dirPath;
+            pathWrapper.classList.add('has-path');
+            updateSaveButton();
+        }
+
+        function cleanSvgText(text) {
+            const lines = text.split('\n');
+            const lastLine = lines[lines.length - 1];
+            if (lastLine.trim() === '```') {
+                lines.pop();
+                if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+            }
+            return lines.join('\n');
+        }
+
+        function clearAll() {
+            leftImageData = null;
+            rightImageData = null;
+            leftOriginalPath = '';
+            rightOriginalPath = '';
+            leftUsedLibIdx = -1;
+            rightUsedLibIdx = -1;
+            leftPreview.src = '';
+            rightPreview.src = '';
+            leftDropZone.classList.remove('has-image');
+            rightDropZone.classList.remove('has-image');
+            leftFileInput.value = '';
+            rightFileInput.value = '';
+            svgTextArea.value = '';
+            updateSaveButton();
+        }
+
+        // --- Path ---
+        selectPathBtn.addEventListener('click', async () => {
+            const result = await window.electronAPI.selectPath();
+            if (result) setPath(result);
+        });
+        pathWrapper.addEventListener('click', async () => {
+            const result = await window.electronAPI.selectPath();
+            if (result) setPath(result);
+        });
+
+        // --- Folder number ---
+        increaseBtn.addEventListener('click', () => {
+            folderNumberInput.value = (parseInt(folderNumberInput.value) || 1) + 1;
+        });
+        decreaseBtn.addEventListener('click', () => {
+            const v = parseInt(folderNumberInput.value) || 2;
+            if (v > 1) folderNumberInput.value = v - 1;
+        });
+        folderNumberInput.addEventListener('input', () => {
+            folderNumberInput.value = folderNumberInput.value.replace(/\D/g, '');
+            if (folderNumberInput.value === '0') folderNumberInput.value = '1';
+        });
+
+        // --- Library: Import ---
+        importBtn.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.multiple = true;
+            input.accept = 'image/*';
+            input.onchange = () => {
+                if (input.files.length > 0) {
+                    addImagesToLibrary(Array.from(input.files));
+                }
+            };
+            input.click();
+        });
+
+        function addImagesToLibrary(files) {
+            files.forEach(file => {
+                const filePath = file.path || '';
+                const fileName = file.name;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    libraryImages.push({
+                        dataUrl: e.target.result,
+                        fileName: fileName,
+                        filePath: filePath
+                    });
+                    renderLibrary();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderLibrary() {
+            libraryCount.textContent = libraryImages.length + ' 张';
+            if (libraryImages.length === 0) {
+                libraryArea.classList.remove('has-items');
+                libraryPlaceholder.style.display = '';
+                libraryGrid.style.display = 'none';
+                return;
+            }
+            libraryArea.classList.add('has-items');
+            libraryPlaceholder.style.display = 'none';
+            libraryGrid.style.display = '';
+
+            libraryGrid.innerHTML = '';
+            libraryImages.forEach((img, idx) => {
+                const item = document.createElement('div');
+                item.className = 'library-item';
+                item.setAttribute('draggable', 'false');
+                item.dataset.idx = idx;
+
+                const imgEl = document.createElement('img');
+                imgEl.src = img.dataUrl;
+                imgEl.alt = img.fileName;
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'library-item-name';
+                nameEl.textContent = img.fileName;
+
+                const delEl = document.createElement('button');
+                delEl.className = 'library-item-del';
+                delEl.textContent = '×';
+                delEl.title = '移除';
+                delEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    libraryImages.splice(idx, 1);
+                    renderLibrary();
+                });
+
+                item.appendChild(imgEl);
+                item.appendChild(nameEl);
+                item.appendChild(delEl);
+
+                // Native drag from library item to drop zones
+                item.addEventListener('mousedown', (e) => {
+                    if (e.target.classList.contains('library-item-del')) return;
+                    startLibraryDrag(e, idx);
+                });
+
+                libraryGrid.appendChild(item);
+            });
+        }
+
+        clearLibraryBtn.addEventListener('click', () => {
+            libraryImages = [];
+            renderLibrary();
+        });
+
+        // --- Library drag to drop zones (mouse-based) ---
+        let isDraggingLibrary = false;
+        let dragIdx = -1;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        function startLibraryDrag(e, idx) {
+            e.preventDefault();
+            isDraggingLibrary = true;
+            dragIdx = idx;
+
+            const img = libraryImages[idx];
+            dragGhostImg.src = img.dataUrl;
+            dragGhost.style.left = (e.clientX - 40) + 'px';
+            dragGhost.style.top = (e.clientY - 40) + 'px';
+            dragGhost.classList.add('visible');
+
+            document.addEventListener('mousemove', onLibraryDragMove);
+            document.addEventListener('mouseup', onLibraryDragEnd);
+        }
+
+        function onLibraryDragMove(e) {
+            if (!isDraggingLibrary) return;
+            dragGhost.style.left = (e.clientX - 40) + 'px';
+            dragGhost.style.top = (e.clientY - 40) + 'px';
+
+            // Highlight drop zones
+            const zones = [leftDropZone, rightDropZone];
+            zones.forEach(z => {
+                const rect = z.getBoundingClientRect();
+                const over = e.clientX >= rect.left && e.clientX <= rect.right &&
+                             e.clientY >= rect.top && e.clientY <= rect.bottom;
+                z.classList.toggle('drag-over', over);
+            });
+        }
+
+        function onLibraryDragEnd(e) {
+            if (!isDraggingLibrary) return;
+            isDraggingLibrary = false;
+            dragGhost.classList.remove('visible');
+            leftDropZone.classList.remove('drag-over');
+            rightDropZone.classList.remove('drag-over');
+
+            const zones = [
+                { el: leftDropZone, side: 'left' },
+                { el: rightDropZone, side: 'right' }
+            ];
+
+            let target = null;
+            for (const z of zones) {
+                const rect = z.el.getBoundingClientRect();
+                if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                    e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                    target = z.side;
+                    break;
+                }
+            }
+
+            if (target && dragIdx >= 0) {
+                setImageToZone(dragIdx, target);
+            }
+
+            document.removeEventListener('mousemove', onLibraryDragMove);
+            document.removeEventListener('mouseup', onLibraryDragEnd);
+        }
+
+        function setImageToZone(idx, side) {
+            const img = libraryImages[idx];
+            if (!img) return;
+
+            if (side === 'left') {
+                leftImageData = { data: img.dataUrl, name: img.fileName };
+                leftOriginalPath = img.filePath;
+                leftUsedLibIdx = idx;
+                leftPreview.src = img.dataUrl;
+                leftDropZone.classList.add('has-image');
+            } else {
+                rightImageData = { data: img.dataUrl, name: img.fileName };
+                rightOriginalPath = img.filePath;
+                rightUsedLibIdx = idx;
+                rightPreview.src = img.dataUrl;
+                rightDropZone.classList.add('has-image');
+            }
+            updateSaveButton();
+        }
+
+        // --- Drop zones: click to select file ---
+        leftFileInput.addEventListener('change', () => {
+            if (leftFileInput.files.length > 0) {
+                addImagesToLibrary(Array.from(leftFileInput.files));
+                leftFileInput.value = '';
+            }
+        });
+        rightFileInput.addEventListener('change', () => {
+            if (rightFileInput.files.length > 0) {
+                addImagesToLibrary(Array.from(rightFileInput.files));
+                rightFileInput.value = '';
+            }
+        });
+
+        // --- Clear buttons ---
+        clearLeftBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            leftImageData = null;
+            leftOriginalPath = '';
+            leftUsedLibIdx = -1;
+            leftPreview.src = '';
+            leftDropZone.classList.remove('has-image');
+            leftFileInput.value = '';
+            updateSaveButton();
+        });
+        clearRightBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            rightImageData = null;
+            rightOriginalPath = '';
+            rightUsedLibIdx = -1;
+            rightPreview.src = '';
+            rightDropZone.classList.remove('has-image');
+            rightFileInput.value = '';
+            updateSaveButton();
+        });
+
+        // --- Copy button ---
+        const COPY_TEXT = '原图是我想要达到的效果，svg.txt是我根据原图写的svg代码。现在渲染的效果是不对的，我需要你仔细观察原图并修改代码，使得修改后的代码的渲染的效果和原图一致。注意，你的代码内需要有注释，告诉我各行代码是svg图里的哪部分。';
+
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(COPY_TEXT);
+                const original = copyBtn.textContent;
+                copyBtn.textContent = '已复制';
+                copyBtn.style.background = '#27AE60';
+                setTimeout(() => {
+                    copyBtn.textContent = original;
+                    copyBtn.style.background = '';
+                }, 1500);
+            } catch (err) {
+                showStatus('复制失败，请手动复制', 'error');
+            }
+        });
+
+        // --- Save ---
+        saveBtn.addEventListener('click', async () => {
+            if (!selectedPath) { showStatus('请先选择保存路径', 'error'); return; }
+            if (!leftImageData && !rightImageData) { showStatus('请至少添加一张图片', 'error'); return; }
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = '保存中...';
+
+            const cleanedText = cleanSvgText(svgTextArea.value);
+            const folderName = folderNumberInput.value.trim() || '1';
+
+            // Collect library images that will be removed (used in this save)
+            const usedLibIndices = new Set();
+            if (leftUsedLibIdx >= 0) usedLibIndices.add(leftUsedLibIdx);
+            if (rightUsedLibIdx >= 0) usedLibIndices.add(rightUsedLibIdx);
+            const usedLibImages = [];
+            usedLibIndices.forEach(i => usedLibImages.push(libraryImages[i]));
+
+            const saveResult = await window.electronAPI.saveFiles({
+                basePath: selectedPath,
+                folderName,
+                leftImage: leftImageData,
+                rightImage: rightImageData,
+                svgText: cleanedText,
+                leftOriginalPath,
+                rightOriginalPath
+            });
+
+            if (saveResult.success) {
+                // Delete original files
+                const delResults = [];
+                if (leftOriginalPath) delResults.push(window.electronAPI.deleteFile(leftOriginalPath));
+                if (rightOriginalPath) delResults.push(window.electronAPI.deleteFile(rightOriginalPath));
+
+                // Delete source files of library images used in this save
+                for (const img of usedLibImages) {
+                    if (img.filePath) delResults.push(window.electronAPI.deleteFile(img.filePath));
+                }
+
+                const delResponses = await Promise.all(delResults);
+                const failedDeletes = delResponses.filter(r => !r.success);
+                const failedMsg = failedDeletes.length ? ` (${failedDeletes.length}个原文件删除失败)` : '';
+
+                // Remove used images from library (reverse order to preserve indices)
+                const sorted = [...usedLibIndices].sort((a, b) => b - a);
+                sorted.forEach(i => libraryImages.splice(i, 1));
+                renderLibrary();
+
+                folderNumberInput.value = (parseInt(folderNumberInput.value) || 1) + 1;
+                clearAll();
+                showStatus('保存成功' + failedMsg, 'success');
+            } else {
+                showStatus('保存失败: ' + saveResult.error, 'error');
+            }
+
+            saveBtn.disabled = false;
+            saveBtn.textContent = '保存';
+        });
+    </script>
+</body>
+</html>
