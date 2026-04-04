@@ -7,10 +7,48 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
+        :root {
+            --bg-body: #1E1E1E;
+            --bg-card: #252526;
+            --bg-input: #2D2D2D;
+            --border-color: #3C3C3C;
+            --text-default: #D4D4D4;
+            --text-muted: #888;
+            --text-dim: #666;
+            --text-input: #D4D4D4;
+            --btn-bg: #3C3C3C;
+            --btn-bg-hover: #4A4A4A;
+            --title-color: #CCCCCC;
+            --path-bg: #2D2D2D;
+            --path-placeholder: #666;
+            --dropzone-bg: #2A2A2A;
+            --scrollbar-track: #1E1E1E;
+            --scrollbar-thumb: #424242;
+        }
+
+        body.light {
+            --bg-body: #F5F7FA;
+            --bg-card: #FFFFFF;
+            --bg-input: #F0F2F5;
+            --border-color: #E0E0E0;
+            --text-default: #2C3E50;
+            --text-muted: #888;
+            --text-dim: #AAA;
+            --text-input: #555;
+            --btn-bg: #E8ECF0;
+            --btn-bg-hover: #D8DEE7;
+            --title-color: #2C3E50;
+            --path-bg: #FAFAFA;
+            --path-placeholder: #A0A0A0;
+            --dropzone-bg: #FAFAFA;
+            --scrollbar-track: #F0F0F0;
+            --scrollbar-thumb: #C0C0C0;
+        }
+
         body {
             font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
-            background-color: #F5F7FA;
-            color: #2C3E50;
+            background-color: var(--bg-body);
+            color: var(--text-default);
             min-height: 100vh;
             padding: 20px;
             user-select: none;
@@ -34,7 +72,7 @@
         .app-title {
             font-size: 20px;
             font-weight: 600;
-            color: #2C3E50;
+            color: var(--title-color);
             padding-left: 8px;
             border-left: 4px solid #4A90D9;
             white-space: nowrap;
@@ -52,7 +90,7 @@
             transition: background 0.15s;
             flex-shrink: 0;
         }
-        .btn-icon:hover { background: rgba(0,0,0,0.08); }
+        .btn-icon:hover { background: var(--btn-bg-hover); }
         .btn-icon img {
             width: 26px;
             height: 26px;
@@ -158,7 +196,7 @@
         .btn-pin.active:hover { background: #C0392B; }
 
         .path-section {
-            background: #FFFFFF;
+            background: var(--bg-card);
             border-radius: 12px;
             padding: 16px 20px;
             margin-bottom: 12px;
@@ -173,20 +211,21 @@
         .path-input-wrapper {
             flex: 1;
             height: 38px;
-            border: 2px dashed #E0E0E0;
+            border: 2px dashed var(--border-color);
             border-radius: 8px;
             display: flex;
             align-items: center;
             padding: 0 12px;
             cursor: pointer;
             transition: all 0.2s;
-            background: #FAFAFA;
+            background: var(--path-bg);
         }
 
         .path-input-wrapper:hover { border-color: #4A90D9; background: #EBF5FF; }
+        body.light .path-input-wrapper:hover { background: #EBF5FF; }
         .path-input-wrapper.has-path { border-style: solid; border-color: #D0D0D0; cursor: default; }
 
-        .path-placeholder { font-size: 13px; color: #A0A0A0; pointer-events: none; }
+        .path-placeholder { font-size: 13px; color: var(--path-placeholder); pointer-events: none; }
         .has-path .path-placeholder { display: none; }
 
         .path-input {
@@ -195,15 +234,15 @@
             border: none;
             background: transparent;
             font-size: 13px;
-            color: #555;
+            color: var(--text-input);
         }
         .path-input:focus { outline: none; }
 
         .folder-number-wrapper {
             display: flex;
             align-items: center;
-            background: #FFFFFF;
-            border: 1px solid #E0E0E0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
             border-radius: 8px;
             overflow: hidden;
             flex-shrink: 0;
@@ -211,14 +250,14 @@
 
         .folder-number-label {
             font-size: 12px;
-            color: #888;
+            color: var(--text-muted);
             padding: 0 10px;
             white-space: nowrap;
             height: 38px;
             display: flex;
             align-items: center;
-            background: #F8F9FA;
-            border-right: 1px solid #E0E0E0;
+            background: var(--bg-input);
+            border-right: 1px solid var(--border-color);
         }
 
         .folder-number-input {
@@ -228,7 +267,7 @@
             text-align: center;
             font-size: 14px;
             font-weight: 600;
-            color: #2C3E50;
+            color: var(--text-default);
             font-family: inherit;
             background: transparent;
         }
@@ -238,8 +277,8 @@
             width: 30px;
             height: 38px;
             border: none;
-            background: #F0F0F0;
-            color: #555;
+            background: var(--bg-input);
+            color: var(--text-muted);
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
@@ -249,12 +288,32 @@
             justify-content: center;
             line-height: 1;
         }
-        .number-btn:hover { background: #E0E0E0; }
-        .number-btn:active { background: #D0D0D0; }
+        .number-btn:hover { background: var(--btn-bg-hover); }
+        .number-btn:active { background: var(--btn-bg); }
+
+        /* Theme toggle button */
+        .theme-toggle-btn {
+            background: var(--btn-bg);
+            color: var(--text-muted);
+            height: 32px;
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--border-color);
+        }
+        .theme-toggle-btn:hover { background: var(--btn-bg-hover); color: var(--text-default); }
 
         /* --- Image Library --- */
         .library-section {
-            background: #FFFFFF;
+            background: var(--bg-card);
             border-radius: 12px;
             padding: 16px 20px;
             margin-bottom: 16px;
@@ -271,7 +330,7 @@
         .library-title {
             font-size: 14px;
             font-weight: 500;
-            color: #2C3E50;
+            color: var(--text-default);
             display: flex;
             align-items: center;
             gap: 8px;
@@ -295,8 +354,8 @@
         .btn-clear-library {
             padding: 0 14px;
             height: 32px;
-            background: #F0F0F0;
-            color: #666;
+            background: var(--btn-bg);
+            color: var(--text-muted);
             border: none;
             border-radius: 6px;
             font-size: 12px;
@@ -304,11 +363,11 @@
             font-family: inherit;
             transition: background 0.2s;
         }
-        .btn-clear-library:hover { background: #E0E0E0; }
+        .btn-clear-library:hover { background: var(--btn-bg-hover); }
 
         .library-area {
             min-height: 100px;
-            border: 2px dashed #E0E0E0;
+            border: 2px dashed var(--border-color);
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -319,18 +378,18 @@
 
         .library-area.has-items {
             border-style: solid;
-            border-color: #E0E0E0;
+            border-color: var(--border-color);
             display: block;
             padding: 10px;
         }
 
         .library-placeholder {
             text-align: center;
-            color: #A0A0A0;
+            color: var(--text-dim);
             font-size: 13px;
             line-height: 1.6;
         }
-        .library-placeholder small { display: block; font-size: 11px; color: #C0C0C0; margin-top: 4px; }
+        .library-placeholder small { display: block; font-size: 11px; color: var(--text-dim); margin-top: 4px; }
 
         .library-grid {
             display: grid;
@@ -346,7 +405,7 @@
             cursor: grab;
             border: 2px solid transparent;
             transition: border-color 0.15s, transform 0.15s;
-            background: #F5F5F5;
+            background: var(--bg-input);
         }
 
         .library-item:hover {
@@ -435,7 +494,7 @@
         }
 
         .image-card {
-            background: #FFFFFF;
+            background: var(--bg-card);
             border-radius: 12px;
             padding: 16px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
@@ -444,6 +503,7 @@
         .card-label {
             font-size: 14px;
             font-weight: 500;
+            color: var(--text-default);
             margin-bottom: 12px;
             display: flex;
             align-items: center;
@@ -469,19 +529,20 @@
             justify-content: center;
             cursor: pointer;
             transition: all 0.2s;
-            background: #FAFAFA;
+            background: var(--dropzone-bg);
             overflow: hidden;
             position: relative;
         }
 
         .drop-zone:hover { border-color: #4A90D9; background: #EBF5FF; }
+        body.light .drop-zone:hover { background: #EBF5FF; }
         .drop-zone.drag-over { border-color: #27AE60; background: #E8F8F0; border-width: 3px; }
         .drop-zone.has-image { border-style: solid; border-color: #D0D0D0; }
 
         .drop-zone-icon { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.35; }
 
-        .drop-zone-text { font-size: 13px; color: #999; text-align: center; line-height: 1.5; }
-        .drop-zone-text small { display: block; font-size: 11px; color: #BBB; margin-top: 4px; }
+        .drop-zone-text { font-size: 13px; color: var(--text-dim); text-align: center; line-height: 1.5; }
+        .drop-zone-text small { display: block; font-size: 11px; color: var(--text-dim); margin-top: 4px; }
 
         .preview-image {
             max-width: 100%;
@@ -515,7 +576,7 @@
 
         /* --- Text --- */
         .text-section {
-            background: #FFFFFF;
+            background: var(--bg-card);
             border-radius: 12px;
             padding: 12px 20px;
             margin-bottom: 12px;
@@ -525,6 +586,7 @@
         .text-label {
             font-size: 14px;
             font-weight: 500;
+            color: var(--text-default);
             margin-bottom: 8px;
             display: flex;
             align-items: center;
@@ -544,18 +606,18 @@
             width: 100%;
             height: 40px;
             padding: 6px 12px;
-            border: 1px solid #E0E0E0;
+            border: 1px solid var(--border-color);
             border-radius: 8px;
             font-size: 13px;
             font-family: "Consolas", "Microsoft YaHei UI", monospace;
-            color: #2C3E50;
+            color: var(--text-default);
             resize: vertical;
             transition: border-color 0.2s;
-            background: #FAFAFA;
+            background: var(--bg-input);
             user-select: text;
         }
-        .text-area:focus { outline: none; border-color: #4A90D9; background: #FFFFFF; height: 120px; }
-        .text-area::placeholder { color: #A0A0A0; }
+        .text-area:focus { outline: none; border-color: #4A90D9; background: var(--bg-card); height: 120px; }
+        .text-area::placeholder { color: var(--text-dim); }
 
         .status-message {
             position: fixed;
@@ -577,6 +639,13 @@
         .status-message.error { background: #E74C3C; color: #FFFFFF; }
 
         .file-input { display: none; }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #666; }
+        body.light ::-webkit-scrollbar-thumb:hover { background: #A0A0A0; }
     </style>
 </head>
 <body>
@@ -594,6 +663,10 @@
                     <img src="gemini.png" alt="Gemini">
                 </button>
                 <button class="btn btn-copy" id="copyBtn">提示词</button>
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    主题
+                </button>
                 <button class="btn btn-pin" id="pinBtn" title="窗口置顶">📌</button>
                 <button class="btn btn-save" id="saveBtn" disabled>保存</button>
             </div>
@@ -687,7 +760,8 @@
 
     <script>
         // --- State ---
-        let selectedPath = '';
+        const DESKTOP_PATH = 'C:\\Users\\24174\\Desktop';
+        let selectedPath = DESKTOP_PATH;
         let leftImageData = null;
         let rightImageData = null;
         let leftOriginalPath = '';
@@ -864,6 +938,11 @@
             const result = await window.electronAPI.selectPath();
             if (result) setPath(result);
         });
+
+        // Initialize path display to desktop
+        pathInput.value = selectedPath;
+        pathWrapper.classList.add('has-path');
+        updateSaveButton();
 
         // --- Folder number ---
         increaseBtn.addEventListener('click', () => {
@@ -1162,6 +1241,27 @@
 
             saveBtn.disabled = false;
             saveBtn.textContent = '保存';
+        });
+
+        // --- Theme toggle ---
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+        function applyRendererTheme(isLight) {
+            if (isLight) {
+                document.body.classList.add('light');
+                themeToggleBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>主题`;
+            } else {
+                document.body.classList.remove('light');
+                themeToggleBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>主题`;
+            }
+        }
+
+        // Start in dark mode by default
+        applyRendererTheme(false);
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isLight = document.body.classList.toggle('light');
+            applyRendererTheme(isLight);
         });
     </script>
 </body>

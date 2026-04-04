@@ -17,7 +17,7 @@ function createWindow() {
       nodeIntegration: false,
       webSecurity: false
     },
-    backgroundColor: '#F5F7FA'
+    backgroundColor: '#1E1E1E'
   });
 
   mainWindow.loadFile('renderer.html');

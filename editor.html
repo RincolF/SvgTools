@@ -7,10 +7,48 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
+        :root {
+            --bg-body: #1E1E1E;
+            --bg-titlebar: #252526;
+            --bg-toolbar: #2D2D2D;
+            --bg-panel: #252526;
+            --bg-code: #1E1E1E;
+            --border-color: #3C3C3C;
+            --text-default: #D4D4D4;
+            --text-muted: #888;
+            --text-dim: #666;
+            --text-dimmer: #5A5A5A;
+            --btn-bg: #3C3C3C;
+            --btn-bg-hover: #4A4A4A;
+            --preview-bg: #ffffff;
+            --line-numbers-border: #2D2D2D;
+            --scrollbar-track: #1E1E1E;
+            --scrollbar-thumb: #424242;
+        }
+
+        body.light {
+            --bg-body: #F5F7FA;
+            --bg-titlebar: #FFFFFF;
+            --bg-toolbar: #EEF2F7;
+            --bg-panel: #FFFFFF;
+            --bg-code: #FAFAFA;
+            --border-color: #E0E0E0;
+            --text-default: #2C3E50;
+            --text-muted: #888;
+            --text-dim: #AAA;
+            --text-dimmer: #BBB;
+            --btn-bg: #E8ECF0;
+            --btn-bg-hover: #D8DEE7;
+            --preview-bg: #ffffff;
+            --line-numbers-border: #E0E0E0;
+            --scrollbar-track: #F0F0F0;
+            --scrollbar-thumb: #C0C0C0;
+        }
+
         body {
             font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
-            background-color: #1E1E1E;
-            color: #D4D4D4;
+            background-color: var(--bg-body);
+            color: var(--text-default);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -20,8 +58,8 @@
         /* --- Titlebar --- */
         .titlebar {
             height: 42px;
-            background: #252526;
-            border-bottom: 1px solid #3C3C3C;
+            background: var(--bg-titlebar);
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             padding: 0 16px;
@@ -33,7 +71,7 @@
         .titlebar-title {
             font-size: 13px;
             font-weight: 500;
-            color: #CCCCCC;
+            color: var(--text-default);
             flex: 1;
             text-align: center;
             pointer-events: none;
@@ -45,7 +83,7 @@
             height: 32px;
             border: none;
             background: transparent;
-            color: #999;
+            color: var(--text-muted);
             font-size: 16px;
             cursor: pointer;
             border-radius: 4px;
@@ -54,13 +92,13 @@
             justify-content: center;
             transition: background 0.15s, color 0.15s;
         }
-        .titlebar-btn:hover { background: #3C3C3C; color: #CCC; }
+        .titlebar-btn:hover { background: var(--btn-bg); color: var(--text-default); }
         .titlebar-btn.close:hover { background: #E81123; color: white; }
 
         /* --- Toolbar --- */
         .toolbar {
-            background: #2D2D2D;
-            border-bottom: 1px solid #3C3C3C;
+            background: var(--bg-toolbar);
+            border-bottom: 1px solid var(--border-color);
             padding: 8px 16px;
             display: flex;
             align-items: center;
@@ -70,17 +108,17 @@
 
         .toolbar-label {
             font-size: 12px;
-            color: #888;
+            color: var(--text-muted);
             white-space: nowrap;
         }
 
         .toolbar-btn {
             padding: 0 14px;
             height: 30px;
-            border: 1px solid #3C3C3C;
+            border: 1px solid var(--border-color);
             border-radius: 5px;
-            background: #3C3C3C;
-            color: #CCCCCC;
+            background: var(--btn-bg);
+            color: var(--text-default);
             font-size: 12px;
             font-weight: 500;
             cursor: pointer;
@@ -88,21 +126,21 @@
             font-family: inherit;
             white-space: nowrap;
         }
-        .toolbar-btn:hover { background: #4A4A4A; border-color: #555; }
+        .toolbar-btn:hover { background: var(--btn-bg-hover); border-color: #555; }
 
         .toolbar-btn.primary { background: #4A90D9; border-color: #4A90D9; color: white; }
         .toolbar-btn.primary:hover { background: #3A7BC8; border-color: #3A7BC8; }
 
-        .toolbar-btn.copy { background: #2D2D2D; border-color: #555; color: #D4D4D4; }
-        .toolbar-btn.copy:hover { background: #3C3C3C; border-color: #666; }
+        .toolbar-btn.copy { background: var(--btn-bg); border-color: #555; color: var(--text-default); }
+        .toolbar-btn.copy:hover { background: var(--btn-bg-hover); border-color: #666; }
 
         .toolbar-btn.copied { background: #27AE60; border-color: #27AE60; color: white; }
 
-        .toolbar-btn.clear { background: #2D2D2D; border-color: #555; color: #D4D4D4; }
-        .toolbar-btn.clear:hover { background: #3C3C3C; border-color: #666; }
+        .toolbar-btn.clear { background: var(--btn-bg); border-color: #555; color: var(--text-default); }
+        .toolbar-btn.clear:hover { background: var(--btn-bg-hover); border-color: #666; }
 
-        .toolbar-btn.screenshot { background: #2D2D2D; border-color: #555; color: #D4D4D4; }
-        .toolbar-btn.screenshot:hover { background: #3C3C3C; border-color: #666; }
+        .toolbar-btn.screenshot { background: var(--btn-bg); border-color: #555; color: var(--text-default); }
+        .toolbar-btn.screenshot:hover { background: var(--btn-bg-hover); border-color: #666; }
 
         .toolbar-btn.done { background: #27AE60; border-color: #27AE60; color: white; }
 
@@ -111,16 +149,35 @@
         .toolbar-sep {
             width: 1px;
             height: 20px;
-            background: #3C3C3C;
+            background: var(--border-color);
         }
 
         .toolbar-spacer { flex: 1; }
 
         .size-info {
             font-size: 11px;
-            color: #666;
+            color: var(--text-dim);
             white-space: nowrap;
         }
+
+        /* Theme toggle button */
+        .theme-toggle-btn {
+            padding: 0 10px;
+            height: 30px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background: var(--btn-bg);
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.15s, color 0.15s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .theme-toggle-btn:hover { background: var(--btn-bg-hover); color: var(--text-default); }
 
         /* --- Main split --- */
         .main {
@@ -161,27 +218,31 @@
         .code-wrapper {
             flex: 1;
             position: relative;
-            overflow: hidden;
+            overflow: auto;
         }
 
         /* Line numbers */
-        .line-numbers {
+        .line-numbers-container {
             position: absolute;
-            top: 0;
-            left: 0;
+            top: 0; left: 0;
             width: 48px;
             height: 100%;
-            background: #1E1E1E;
-            border-right: 1px solid #2D2D2D;
+            background: var(--bg-code);
+            border-right: 1px solid var(--line-numbers-border);
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: none;
+        }
+        .line-numbers-container::-webkit-scrollbar { display: none; }
+
+        .line-numbers-inner {
             padding: 12px 8px 12px 0;
             text-align: right;
             font-family: "Consolas", "Microsoft YaHei UI", monospace;
             font-size: 13px;
-            color: #5A5A5A;
+            color: var(--text-dimmer);
             line-height: 1.6;
             user-select: none;
-            overflow: hidden;
-            pointer-events: none;
         }
 
         .code-area {
@@ -194,8 +255,8 @@
             font-family: "Consolas", "Microsoft YaHei UI", monospace;
             font-size: 13px;
             line-height: 1.6;
-            color: #D4D4D4;
-            background: #1E1E1E;
+            color: var(--text-default);
+            background: var(--bg-code);
             border: none;
             resize: none;
             outline: none;
@@ -210,7 +271,7 @@
             background: #264F78;
         }
 
-        .code-area::placeholder { color: #5A5A5A; }
+        .code-area::placeholder { color: var(--text-dimmer); }
 
         /* --- Preview pane --- */
         .preview-pane {
@@ -218,15 +279,15 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            background: #252526;
+            background: var(--bg-panel);
         }
 
         .preview-header {
-            background: #2D2D2D;
+            background: var(--bg-toolbar);
             padding: 6px 16px;
             font-size: 12px;
-            color: #888;
-            border-bottom: 1px solid #3C3C3C;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             gap: 8px;
@@ -248,7 +309,7 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background: #ffffff;
+            background: var(--preview-bg);
         }
 
         .preview-area img,
@@ -260,18 +321,18 @@
 
         .preview-placeholder {
             text-align: center;
-            color: #444;
+            color: var(--text-dim);
             font-size: 14px;
             line-height: 1.8;
         }
-        .preview-placeholder small { display: block; font-size: 11px; color: #333; }
+        .preview-placeholder small { display: block; font-size: 11px; color: var(--text-dimmer); }
 
         .preview-error {
             text-align: center;
             color: #E74C3C;
             font-size: 13px;
             padding: 20px;
-            background: #1E1E1E;
+            background: var(--bg-code);
             border-radius: 8px;
             border: 1px solid #E74C3C33;
             max-width: 500px;
@@ -282,7 +343,7 @@
         /* --- Resizer --- */
         .resizer {
             width: 4px;
-            background: #3C3C3C;
+            background: var(--border-color);
             cursor: col-resize;
             transition: background 0.15s;
             flex-shrink: 0;
@@ -291,10 +352,112 @@
 
         /* --- Scrollbar styling --- */
         ::-webkit-scrollbar { width: 10px; height: 10px; }
-        ::-webkit-scrollbar-track { background: #1E1E1E; }
-        ::-webkit-scrollbar-thumb { background: #424242; border-radius: 5px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 5px; }
         ::-webkit-scrollbar-thumb:hover { background: #555; }
-        ::-webkit-scrollbar-corner { background: #1E1E1E; }
+        ::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
+        body.light ::-webkit-scrollbar-thumb:hover { background: #A0A0A0; }
+
+        /* --- Search bar --- */
+        .search-bar {
+            background: var(--bg-toolbar);
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            flex: 1;
+            max-width: 320px;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 28px;
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0 60px 0 10px;
+            font-size: 13px;
+            color: var(--text-default);
+            font-family: "Consolas", "Microsoft YaHei UI", monospace;
+            outline: none;
+        }
+        .search-input:focus { border-color: #4A90D9; }
+        .search-input::placeholder { color: var(--text-dimmer); }
+
+        .search-count {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 11px;
+            color: var(--text-dim);
+            pointer-events: none;
+        }
+
+        .search-nav-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--btn-bg);
+            color: var(--text-default);
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .search-nav-btn:hover { background: var(--btn-bg-hover); }
+
+        .search-close-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+            flex-shrink: 0;
+        }
+        .search-close-btn:hover { background: var(--btn-bg); color: var(--text-default); }
+
+        /* Highlight overlay — no overflow clipping, scrolled via JS transform */
+        .highlight-overlay {
+            position: absolute;
+            top: 0; left: 48px; right: 0; bottom: 0;
+            padding: 12px 16px;
+            font-family: "Consolas", "Microsoft YaHei UI", monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: transparent;
+            white-space: pre;
+            pointer-events: none;
+            word-wrap: normal;
+            overflow: visible;
+            z-index: 2;
+        }
+
+        .highlight-overlay mark {
+            background: rgba(255, 230, 0, 0.40);
+            border-radius: 2px;
+        }
+
+        .highlight-overlay mark.current {
+            background: rgba(255, 230, 0, 0.75);
+        }
     </style>
 </head>
 <body>
@@ -314,7 +477,31 @@
         <div class="toolbar-sep"></div>
         <button class="toolbar-btn screenshot" id="screenshotBtn">截图</button>
         <div class="toolbar-spacer"></div>
+        <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            主题
+        </button>
         <span class="size-info" id="sizeInfo">0 行 · 0 字符</span>
+    </div>
+
+    <div class="search-bar" id="searchBar" style="display:none;">
+        <div class="search-input-wrapper">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索... (Ctrl+F)">
+            <span class="search-count" id="searchCount"></span>
+        </div>
+        <button class="search-nav-btn" id="searchPrevBtn" title="上一个 (Shift+Enter)">▲</button>
+        <button class="search-nav-btn" id="searchNextBtn" title="下一个 (Enter)">▼</button>
+        <button class="search-close-btn" id="searchCloseBtn" title="关闭">✕</button>
     </div>
 
     <div class="main">
@@ -324,13 +511,16 @@
                 <span>SVG 代码</span>
             </div>
             <div class="code-wrapper">
-                <div class="line-numbers" id="lineNumbers">1</div>
+                <div class="line-numbers-container" id="lineNumbersContainer">
+                    <div class="line-numbers-inner" id="lineNumbers">1</div>
+                </div>
                 <textarea
                     class="code-area"
                     id="codeArea"
                     spellcheck="false"
                     placeholder="在此编写 SVG 代码，实时预览..."
                 ></textarea>
+                <div class="highlight-overlay" id="highlightOverlay"></div>
             </div>
         </div>
 
@@ -354,6 +544,7 @@
 
     <script>
         const codeArea = document.getElementById('codeArea');
+        const lineNumbersContainer = document.getElementById('lineNumbersContainer');
         const lineNumbers = document.getElementById('lineNumbers');
         const previewArea = document.getElementById('previewArea');
         const previewPlaceholder = document.getElementById('previewPlaceholder');
@@ -365,6 +556,13 @@
         const closeBtn = document.getElementById('closeBtn');
         const resizer = document.getElementById('resizer');
         const codePane = document.getElementById('codePane');
+        const highlightOverlay = document.getElementById('highlightOverlay');
+        const searchBar = document.getElementById('searchBar');
+        const searchInput = document.getElementById('searchInput');
+        const searchCount = document.getElementById('searchCount');
+        const searchPrevBtn = document.getElementById('searchPrevBtn');
+        const searchNextBtn = document.getElementById('searchNextBtn');
+        const searchCloseBtn = document.getElementById('searchCloseBtn');
 
         let updateTimer = null;
 
@@ -482,10 +680,14 @@
         codeArea.addEventListener('input', () => {
             updateLineNumbers();
             scheduleUpdate();
+            if (searchInput.value) performSearch();
         });
 
         codeArea.addEventListener('scroll', () => {
-            lineNumbers.style.transform = `translateY(-${codeArea.scrollTop}px)`;
+            lineNumbersContainer.scrollTop = codeArea.scrollTop;
+            const sy = codeArea.scrollTop;
+            const sx = codeArea.scrollLeft;
+            highlightOverlay.style.transform = `translate(${-sx}px, ${-sy}px)`;
         });
 
         codeArea.addEventListener('keydown', (e) => {
@@ -763,8 +965,159 @@
             }
         });
 
-        // --- Initial state ---
+        // --- Search: Ctrl+F ---
+        let searchMatches = [];
+        let currentMatchIdx = -1;
+
+        function openSearchBar() {
+            searchBar.style.display = 'flex';
+            searchInput.focus();
+            searchInput.select();
+        }
+
+        function closeSearchBar() {
+            searchBar.style.display = 'none';
+            searchInput.value = '';
+            searchMatches = [];
+            currentMatchIdx = -1;
+            searchCount.textContent = '';
+            highlightOverlay.innerHTML = '';
+            codeArea.focus();
+        }
+
+        function highlightText(rawText, term, currentIdx) {
+            if (!term) return '';
+            // Escape content by splitting around matches, then reassemble with HTML marks
+            const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(escapedTerm, 'gi');
+            let matchIdx = 0;
+            let result = '';
+            let lastEnd = 0;
+            let match;
+            while ((match = regex.exec(rawText)) !== null) {
+                result += escapeHtml(rawText.substring(lastEnd, match.index));
+                const isCurrent = matchIdx++ === currentIdx;
+                result += `<mark${isCurrent ? ' class="current"' : ''}>${escapeHtml(match[0])}</mark>`;
+                lastEnd = match.index + match[0].length;
+            }
+            result += escapeHtml(rawText.substring(lastEnd));
+            return result;
+        }
+
+        function performSearch() {
+            const term = searchInput.value;
+            const rawText = codeArea.value;
+
+            if (!term) {
+                searchMatches = [];
+                currentMatchIdx = -1;
+                searchCount.textContent = '';
+                highlightOverlay.innerHTML = '';
+                return;
+            }
+
+            // Find match positions on raw text
+            const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(escapedTerm, 'gi');
+            searchMatches = [];
+            let match;
+            while ((match = regex.exec(rawText)) !== null) {
+                searchMatches.push(match.index);
+            }
+
+            if (searchMatches.length === 0) {
+                searchCount.textContent = '无匹配';
+                currentMatchIdx = -1;
+                highlightOverlay.innerHTML = escapeHtml(rawText);
+            } else {
+                currentMatchIdx = 0;
+                searchCount.textContent = `${currentMatchIdx + 1} / ${searchMatches.length}`;
+                highlightOverlay.innerHTML = highlightText(rawText, term, currentMatchIdx);
+                scrollToCurrentMatch();
+            }
+        }
+
+        function scrollToCurrentMatch() {
+            if (currentMatchIdx < 0 || !searchMatches.length) return;
+            const pos = searchMatches[currentMatchIdx];
+            const text = codeArea.value;
+            const before = text.substring(0, pos);
+            const lineNum = before.split('\n').length;
+            const lineHeight = 13 * 1.6;
+            const offset = lineHeight * (lineNum - 1) - codeArea.clientHeight / 2;
+            codeArea.scrollTop = Math.max(0, offset);
+        }
+
+        function goToMatch(delta) {
+            if (!searchMatches.length) return;
+            currentMatchIdx = (currentMatchIdx + delta + searchMatches.length) % searchMatches.length;
+            searchCount.textContent = `${currentMatchIdx + 1} / ${searchMatches.length}`;
+            highlightOverlay.innerHTML = highlightText(codeArea.value, searchInput.value, currentMatchIdx);
+            scrollToCurrentMatch();
+        }
+
+        searchInput.addEventListener('input', performSearch);
+
+        searchPrevBtn.addEventListener('click', () => goToMatch(-1));
+        searchNextBtn.addEventListener('click', () => goToMatch(1));
+
+        searchCloseBtn.addEventListener('click', closeSearchBar);
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                goToMatch(1);
+            } else if (e.key === 'Escape') {
+                closeSearchBar();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                if (searchBar.style.display === 'none') {
+                    openSearchBar();
+                } else {
+                    searchInput.focus();
+                    searchInput.select();
+                }
+            }
+            if (e.key === 'Escape' && searchBar.style.display !== 'none') {
+                closeSearchBar();
+            }
+        });
+
+        codeArea.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                openSearchBar();
+            }
+            if (e.key === 'F3') {
+                e.preventDefault();
+                if (searchMatches.length) goToMatch(e.shiftKey ? -1 : 1);
+            }
+        });
+
+        // Initial state
         updateLineNumbers();
+
+        // --- Theme toggle ---
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+        function applyTheme(isLight) {
+            if (isLight) {
+                document.body.classList.add('light');
+                themeToggleBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>主题`;
+            } else {
+                document.body.classList.remove('light');
+                themeToggleBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>主题`;
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isLight = document.body.classList.toggle('light');
+            applyTheme(isLight);
+        });
     </script>
 </body>
 </html>
