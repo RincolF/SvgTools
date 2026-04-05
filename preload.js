@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   deleteFile: (filePath) => ipcRenderer.invoke('delete-file', filePath),
   openEditor: () => ipcRenderer.invoke('open-editor'),
   toggleAlwaysOnTop: () => ipcRenderer.invoke('toggle-always-on-top'),
-  openUrl: (url, forceChrome) => ipcRenderer.invoke('open-url', url, forceChrome)
+  openUrl: (url, forceChrome) => ipcRenderer.invoke('open-url', url, forceChrome),
+  openFolder: (folderPath) => ipcRenderer.invoke('open-folder', folderPath)
 });

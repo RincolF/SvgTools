@@ -105,6 +105,11 @@ ipcMain.handle('open-url', (event, url, forceChrome) => {
   }
 });
 
+ipcMain.handle('open-folder', async (event, folderPath) => {
+  if (!fs.existsSync(folderPath)) return;
+  shell.openPath(folderPath);
+});
+
 ipcMain.handle('select-path', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openDirectory']

@@ -859,14 +859,24 @@
             }
         });
 
-        // --- Gemini button (open Chrome) ---
+        // --- Gemini button (open Chrome + current folder) ---
         document.getElementById('geminiBtn').addEventListener('click', () => {
             window.electronAPI.openUrl('https://gemini.google.com/app', true);
+            const folderNum = parseInt(folderNumberInput.value) || 1;
+            if (folderNum > 1) {
+                const folderPath = selectedPath + '\\' + (folderNum - 1);
+                window.electronAPI.openFolder(folderPath);
+            }
         });
 
-        // --- Doubao button (open default browser) ---
+        // --- Doubao button (open default browser + current folder) ---
         document.getElementById('doubaoBtn').addEventListener('click', () => {
             window.electronAPI.openUrl('https://www.doubao.com/chat', false);
+            const folderNum = parseInt(folderNumberInput.value) || 1;
+            if (folderNum > 1) {
+                const folderPath = selectedPath + '\\' + (folderNum - 1);
+                window.electronAPI.openFolder(folderPath);
+            }
         });
         document.getElementById('openEditorBtn').addEventListener('click', () => {
             window.electronAPI.openEditor();
