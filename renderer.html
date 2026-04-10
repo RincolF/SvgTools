@@ -150,7 +150,7 @@
         .btn-save:disabled { background: #B0B0B0; cursor: not-allowed; }
 
         .btn-copy {
-            background: #E67E22;
+            background: #27AE60;
             color: #FFFFFF;
             height: 32px;
             padding: 0 12px;
@@ -158,8 +158,24 @@
             font-weight: 500;
             border-radius: 8px;
         }
-        .btn-copy:hover { background: #D35400; }
-        .btn-copy:active { background: #BA4A00; }
+        .btn-copy:hover { background: #2ECC71; }
+        .btn-copy:active { background: #229954; }
+
+        .btn-copy-original {
+            background: #27AE60;
+            color: #FFFFFF;
+            height: 32px;
+            padding: 0 12px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .btn-copy-original:hover { background: #2ECC71; }
+        .btn-copy-original:active { background: #229954; }
 
         .btn-gemini {
             background: #8E44AD;
@@ -662,7 +678,8 @@
                 <button class="btn-icon" id="geminiBtn" title="Gemini">
                     <img src="gemini.png" alt="Gemini">
                 </button>
-                <button class="btn btn-copy" id="copyBtn">提示词</button>
+                <button class="btn btn-copy" id="copyBtn">原图+代码</button>
+                <button class="btn btn-copy-original" id="copyOriginalBtn">仅原图</button>
                 <button class="theme-toggle-btn" id="themeToggleBtn">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     主题
@@ -786,6 +803,7 @@
         const saveBtn = document.getElementById('saveBtn');
         const statusMessage = document.getElementById('statusMessage');
         const copyBtn = document.getElementById('copyBtn');
+        const copyOriginalBtn = document.getElementById('copyOriginalBtn');
 
         // --- Global paste handler (window-local Ctrl+V) ---
         document.addEventListener('keydown', async (e) => {
@@ -1178,6 +1196,7 @@
 
         // --- Copy button ---
         const COPY_TEXT = '原图是我想要达到的效果，svg.txt是我根据原图写的svg代码。现在渲染的效果是不对的，我需要你仔细观察原图并修改代码，使得修改后的代码的渲染的效果和原图一致。注意，你的代码内需要有注释，告诉我各行代码是svg图里的哪部分。';
+        const COPY_TEXT_ORIGINAL = '给出这张svg图对应的svg代码';
 
         copyBtn.addEventListener('click', async () => {
             try {
@@ -1188,6 +1207,21 @@
                 setTimeout(() => {
                     copyBtn.textContent = original;
                     copyBtn.style.background = '';
+                }, 1500);
+            } catch (err) {
+                showStatus('复制失败，请手动复制', 'error');
+            }
+        });
+
+        copyOriginalBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(COPY_TEXT_ORIGINAL);
+                const original = copyOriginalBtn.textContent;
+                copyOriginalBtn.textContent = '已复制';
+                copyOriginalBtn.style.background = '#27AE60';
+                setTimeout(() => {
+                    copyOriginalBtn.textContent = original;
+                    copyOriginalBtn.style.background = '';
                 }, 1500);
             } catch (err) {
                 showStatus('复制失败，请手动复制', 'error');

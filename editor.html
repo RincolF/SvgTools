@@ -20,7 +20,7 @@
             --text-dimmer: #5A5A5A;
             --btn-bg: #3C3C3C;
             --btn-bg-hover: #4A4A4A;
-            --preview-bg: #ffffff;
+            --preview-bg: #1a1a1a;
             --line-numbers-border: #2D2D2D;
             --scrollbar-track: #1E1E1E;
             --scrollbar-thumb: #424242;
@@ -39,7 +39,7 @@
             --text-dimmer: #BBB;
             --btn-bg: #E8ECF0;
             --btn-bg-hover: #D8DEE7;
-            --preview-bg: #ffffff;
+            --preview-bg: #1a1a1a;
             --line-numbers-border: #E0E0E0;
             --scrollbar-track: #F0F0F0;
             --scrollbar-thumb: #C0C0C0;
@@ -131,18 +131,18 @@
         .toolbar-btn.primary { background: #4A90D9; border-color: #4A90D9; color: white; }
         .toolbar-btn.primary:hover { background: #3A7BC8; border-color: #3A7BC8; }
 
-        .toolbar-btn.copy { background: var(--btn-bg); border-color: #555; color: var(--text-default); }
-        .toolbar-btn.copy:hover { background: var(--btn-bg-hover); border-color: #666; }
+        .toolbar-btn.copy { background: #27AE60; border-color: #27AE60; color: white; }
+        .toolbar-btn.copy:hover { background: #2ECC71; border-color: #2ECC71; }
 
         .toolbar-btn.copied { background: #27AE60; border-color: #27AE60; color: white; }
 
-        .toolbar-btn.clear { background: var(--btn-bg); border-color: #555; color: var(--text-default); }
-        .toolbar-btn.clear:hover { background: var(--btn-bg-hover); border-color: #666; }
-
-        .toolbar-btn.screenshot { background: var(--btn-bg); border-color: #555; color: var(--text-default); }
-        .toolbar-btn.screenshot:hover { background: var(--btn-bg-hover); border-color: #666; }
+        .toolbar-btn.screenshot { background: #27AE60; border-color: #27AE60; color: white; }
+        .toolbar-btn.screenshot:hover { background: #2ECC71; border-color: #2ECC71; }
 
         .toolbar-btn.done { background: #27AE60; border-color: #27AE60; color: white; }
+
+        .toolbar-btn.white-bg-btn { background: #FFFFFF; border-color: #CCCCCC; color: #333333; }
+        .toolbar-btn.white-bg-btn:hover { background: #F0F0F0; border-color: #AAAAAA; }
 
         .screenshot-canvas { display: none; }
 
@@ -273,6 +273,11 @@
 
         .code-area::placeholder { color: var(--text-dimmer); }
 
+        /* --- Code area zoom --- */
+        .code-wrapper.zoomed {
+            overflow: auto;
+        }
+
         /* --- Preview pane --- */
         .preview-pane {
             flex: 1;
@@ -302,6 +307,56 @@
             flex-shrink: 0;
         }
 
+        .preview-reset-btn {
+            padding: 0 8px;
+            height: 24px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--btn-bg);
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: background 0.15s, color 0.15s;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+        .preview-reset-btn:hover {
+            background: var(--btn-bg-hover);
+            color: var(--text-default);
+        }
+
+        .preview-bg-btn {
+            padding: 0 8px;
+            height: 24px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--btn-bg);
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: background 0.15s, color 0.15s;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+        .preview-bg-btn:hover {
+            background: var(--btn-bg-hover);
+            color: var(--text-default);
+        }
+        .preview-bg-btn.dark {
+            background: #1a1a1a;
+            border-color: #1a1a1a;
+        }
+        .preview-bg-btn.light {
+            background: #ffffff;
+            border-color: #ffffff;
+        }
+
         .preview-area {
             flex: 1;
             overflow: auto;
@@ -317,6 +372,34 @@
             max-width: 100%;
             max-height: 100%;
             object-fit: contain;
+            transform-origin: center center;
+            transition: transform 0.1s ease-out;
+            cursor: grab;
+        }
+
+        .preview-area img:active,
+        .preview-area svg:active {
+            cursor: grabbing;
+        }
+
+        .preview-zoom-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .preview-zoom-wrapper img,
+        .preview-zoom-wrapper svg {
+            transform-origin: center center;
+            transition: transform 0.1s ease-out;
+            cursor: grab;
+        }
+
+        .preview-zoom-wrapper img:active,
+        .preview-zoom-wrapper svg:active {
+            cursor: grabbing;
         }
 
         .preview-placeholder {
@@ -471,9 +554,9 @@
         <div class="toolbar-sep"></div>
         <button class="toolbar-btn primary" id="insertSvgTagBtn">插入 &lt;svg&gt; 模板</button>
         <button class="toolbar-btn" id="autoFormatBtn">格式化代码</button>
+        <button class="toolbar-btn white-bg-btn" id="whiteBgBtn">白色背景</button>
         <div class="toolbar-sep"></div>
         <button class="toolbar-btn copy" id="copyBtn">复制代码</button>
-        <button class="toolbar-btn clear" id="clearBtn">清空</button>
         <div class="toolbar-sep"></div>
         <button class="toolbar-btn screenshot" id="screenshotBtn">截图</button>
         <div class="toolbar-spacer"></div>
@@ -530,6 +613,20 @@
             <div class="preview-header">
                 <span class="preview-header-dot"></span>
                 <span>实时预览</span>
+                <div class="toolbar-spacer"></div>
+                <button class="preview-bg-btn dark" id="previewBgBtn" title="切换预览背景">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <path d="M3 9h18"/>
+                        <path d="M9 21V9"/>
+                    </svg>
+                </button>
+                <button class="preview-reset-btn" id="previewResetBtn" title="重置缩放和位置">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </button>
             </div>
             <div class="preview-area" id="previewArea">
                 <div class="preview-placeholder" id="previewPlaceholder">
@@ -549,7 +646,6 @@
         const previewArea = document.getElementById('previewArea');
         const previewPlaceholder = document.getElementById('previewPlaceholder');
         const copyBtn = document.getElementById('copyBtn');
-        const clearBtn = document.getElementById('clearBtn');
         const autoFormatBtn = document.getElementById('autoFormatBtn');
         const insertSvgTagBtn = document.getElementById('insertSvgTagBtn');
         const sizeInfo = document.getElementById('sizeInfo');
@@ -563,8 +659,10 @@
         const searchPrevBtn = document.getElementById('searchPrevBtn');
         const searchNextBtn = document.getElementById('searchNextBtn');
         const searchCloseBtn = document.getElementById('searchCloseBtn');
+        const previewResetBtn = document.getElementById('previewResetBtn');
 
         let updateTimer = null;
+        let isContentLoaded = false;
 
         // --- Live update ---
         function scheduleUpdate() {
@@ -606,21 +704,23 @@
             const blob = new Blob([safe], { type: 'image/svg+xml' });
             const url = URL.createObjectURL(blob);
 
-            let img = previewArea.querySelector('svg, img');
-            if (!img || img.tagName === 'IMG') {
-                if (img) img.remove();
+            let img = previewArea.querySelector('img#previewImg');
+
+            if (!img) {
+                // 首次加载或内容为空，创建新元素
                 img = document.createElement('img');
                 img.id = 'previewImg';
                 previewArea.innerHTML = '';
                 previewArea.appendChild(img);
-            } else {
-                previewArea.removeChild(img);
-                img = document.createElement('img');
-                img.id = 'previewImg';
-                previewArea.innerHTML = '';
-                previewArea.appendChild(img);
+                // 首次加载重置缩放
+                currentZoom = 1;
+                translateX = 0;
+                translateY = 0;
+                isContentLoaded = true;
             }
+            // 复用现有元素，只更新 src，保持变换状态
             img.src = url;
+            applyTransform(img);
             img.onerror = () => {
                 img.remove();
                 showError('SVG 渲染失败', svgText);
@@ -628,15 +728,21 @@
         }
 
         function renderImage(src) {
-            let container = previewArea.querySelector('svg');
-            if (container) container.remove();
-            let img = previewArea.querySelector('img');
+            let img = previewArea.querySelector('img#previewImg');
+
             if (!img) {
                 img = document.createElement('img');
                 previewArea.innerHTML = '';
                 previewArea.appendChild(img);
+                // 首次加载重置缩放
+                currentZoom = 1;
+                translateX = 0;
+                translateY = 0;
+                isContentLoaded = true;
             }
+            // 复用现有元素，只更新 src，保持变换状态
             img.src = src;
+            applyTransform(img);
             img.onerror = () => showError('图片加载失败', '无法加载该图片 URL 或 Data URL');
             img.onload = () => {
                 const existingError = previewArea.querySelector('.preview-error');
@@ -665,6 +771,7 @@
             ph.innerHTML = '开始输入 SVG 代码以查看预览<small>支持 &lt;svg&gt;、&lt;img&gt;（data URL / http）、PNG / JPG 等格式</small>';
             previewArea.appendChild(ph);
             sizeInfo.textContent = '0 行 · 0 字符';
+            isContentLoaded = false;
         }
 
         // --- Line numbers ---
@@ -707,6 +814,43 @@
                 e.preventDefault();
                 toggleLineComment();
             }
+
+            // Ctrl + NumpadAdd: zoom in code
+            if (e.ctrlKey && (e.key === 'Add' || e.key === '+')) {
+                e.preventDefault();
+                zoomCodeArea(1);
+            }
+
+            // Ctrl + NumpadSubtract: zoom out code
+            if (e.ctrlKey && (e.key === 'Subtract' || e.key === '-')) {
+                e.preventDefault();
+                zoomCodeArea(-1);
+            }
+        });
+
+        // --- Code area zoom ---
+        let codeFontSize = 13;
+        const MIN_FONT_SIZE = 8;
+        const MAX_FONT_SIZE = 32;
+        const FONT_SIZE_STEP = 1;
+
+        function zoomCodeArea(direction) {
+            codeFontSize = Math.max(MIN_FONT_SIZE, Math.min(MAX_FONT_SIZE, codeFontSize + direction * FONT_SIZE_STEP));
+            codeArea.style.fontSize = codeFontSize + 'px';
+            codeArea.style.lineHeight = (codeFontSize * 1.6) + 'px';
+            lineNumbers.style.fontSize = codeFontSize + 'px';
+            lineNumbers.style.lineHeight = (codeFontSize * 1.6) + 'px';
+            highlightOverlay.style.fontSize = codeFontSize + 'px';
+            highlightOverlay.style.lineHeight = (codeFontSize * 1.6) + 'px';
+            updateLineNumbers();
+        }
+
+        // Alt + wheel: horizontal scroll
+        codeArea.addEventListener('wheel', (e) => {
+            if (e.altKey) {
+                e.preventDefault();
+                codeArea.scrollLeft += e.deltaY;
+            }
         });
 
         // --- Copy button ---
@@ -733,13 +877,6 @@
             }
         });
 
-        // --- Clear button ---
-        clearBtn.addEventListener('click', () => {
-            codeArea.value = '';
-            updateLineNumbers();
-            clearPreview();
-        });
-
         // --- Auto format ---
         autoFormatBtn.addEventListener('click', () => {
             const raw = codeArea.value;
@@ -754,6 +891,19 @@
                 autoFormatBtn.textContent = '格式化失败';
                 setTimeout(() => { autoFormatBtn.textContent = original; }, 1500);
             }
+        });
+
+        // --- White background button ---
+        const whiteBgBtn = document.getElementById('whiteBgBtn');
+        whiteBgBtn.addEventListener('click', () => {
+            const insertText = ' style="background:#fff" ';
+            const start = codeArea.selectionStart;
+            const end = codeArea.selectionEnd;
+            codeArea.value = codeArea.value.substring(0, start) + insertText + codeArea.value.substring(end);
+            codeArea.selectionStart = codeArea.selectionEnd = start + insertText.length;
+            updateLineNumbers();
+            renderPreview();
+            codeArea.focus();
         });
 
         function prettyPrintXml(xml) {
@@ -1117,6 +1267,133 @@
         themeToggleBtn.addEventListener('click', () => {
             const isLight = document.body.classList.toggle('light');
             applyTheme(isLight);
+        });
+
+        // --- Preview bg toggle button ---
+        const previewBgBtn = document.getElementById('previewBgBtn');
+        let isDarkBg = true;
+
+        previewBgBtn.addEventListener('click', () => {
+            isDarkBg = !isDarkBg;
+            if (isDarkBg) {
+                previewArea.style.background = '#1a1a1a';
+                previewBgBtn.classList.remove('light');
+                previewBgBtn.classList.add('dark');
+                previewBgBtn.title = '切换预览背景（当前：深色）';
+            } else {
+                previewArea.style.background = '#ffffff';
+                previewBgBtn.classList.remove('dark');
+                previewBgBtn.classList.add('light');
+                previewBgBtn.title = '切换预览背景（当前：浅色）';
+            }
+        });
+
+        // --- Preview reset button ---
+        previewResetBtn.addEventListener('click', () => {
+            const target = getTargetElement();
+            if (target) {
+                currentZoom = 1;
+                translateX = 0;
+                translateY = 0;
+                target.style.transform = '';
+            }
+        });
+
+        // --- Preview zoom with mouse wheel ---
+        let currentZoom = 1;
+        const MIN_ZOOM = 0.1;
+        const MAX_ZOOM = 10;
+        const ZOOM_STEP = 0.1;
+        let translateX = 0;
+        let translateY = 0;
+
+        function getTargetElement() {
+            return previewArea.querySelector('img') || previewArea.querySelector('svg');
+        }
+
+        function applyTransform(target) {
+            if (!target) return;
+            const scaleStr = currentZoom !== 1 ? ` scale(${currentZoom})` : '';
+            const translateStr = (translateX !== 0 || translateY !== 0) ? ` translate(${translateX}px, ${translateY}px)` : '';
+            target.style.transform = scaleStr + translateStr;
+        }
+
+        function applyZoom(newZoom, targetElement) {
+            newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+            currentZoom = newZoom;
+            if (targetElement) {
+                applyTransform(targetElement);
+            }
+        }
+
+        previewArea.addEventListener('wheel', (e) => {
+            const target = getTargetElement();
+            if (!target) return;
+
+            e.preventDefault();
+
+            if (e.deltaY < 0) {
+                applyZoom(currentZoom + ZOOM_STEP, target);
+            } else {
+                applyZoom(currentZoom - ZOOM_STEP, target);
+            }
+        });
+
+        // 双击重置缩放和位置
+        previewArea.addEventListener('dblclick', () => {
+            const target = getTargetElement();
+            if (!target) return;
+            currentZoom = 1;
+            translateX = 0;
+            translateY = 0;
+            target.style.transform = '';
+        });
+
+        // --- Preview drag with mouse ---
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let elementStartX = 0;
+        let elementStartY = 0;
+        let draggedElement = null;
+
+        previewArea.addEventListener('mousedown', (e) => {
+            const target = getTargetElement();
+            if (!target) return;
+
+            if (e.target === target || target.contains(e.target)) {
+                e.preventDefault();
+                isDragging = true;
+                draggedElement = target;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                elementStartX = translateX;
+                elementStartY = translateY;
+
+                target.style.cursor = 'grabbing';
+                target.style.transition = 'none';
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging || !draggedElement) return;
+
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+
+            translateX = elementStartX + dx;
+            translateY = elementStartY + dy;
+
+            applyTransform(draggedElement);
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging && draggedElement) {
+                isDragging = false;
+                draggedElement.style.cursor = 'grab';
+                draggedElement.style.transition = 'transform 0.1s ease-out';
+                draggedElement = null;
+            }
         });
     </script>
 </body>
