@@ -980,6 +980,75 @@
             }
         });
 
+        // --- Scroll to change numbers in code ---
+        function findNumberAtCursor(text, cursorPos) {
+            const numRegex = /(-?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)/g;
+            let match;
+            while ((match = numRegex.exec(text)) !== null) {
+                const matchStart = match.index;
+                const matchEnd = match.index + match[0].length;
+                // Cursor is inside or right after the number
+                if (matchStart < cursorPos && cursorPos <= matchEnd) {
+                    return {
+                        value: match[1],
+                        start: matchStart,
+                        end: matchEnd,
+                    };
+                }
+            }
+            return null;
+        }
+
+        codeArea.addEventListener('wheel', (e) => {
+            // Alt + wheel is already handled for horizontal scroll, skip here
+            if (e.altKey) return;
+
+            const cursorPos = codeArea.selectionStart;
+            if (typeof cursorPos !== 'number') return;
+
+            const numInfo = findNumberAtCursor(codeArea.value, cursorPos);
+            if (!numInfo) return;
+
+            const { start, end, value } = numInfo;
+            const numValue = parseFloat(value);
+
+            // Determine step size: if value has a decimal point, use 0.1; otherwise use 1
+            const isFloat = value.includes('.') || value.includes('e') || value.includes('E');
+            const step = isFloat ? 0.1 : 1;
+
+            // Calculate new value
+            const direction = e.deltaY < 0 ? 1 : -1;
+            const multiplier = e.shiftKey ? 5 : 1;
+            let newValue;
+            if (isFloat) {
+                // For floats, multiply by step magnitude based on scroll amount
+                const scrollUnits = Math.abs(e.deltaY) > 50 ? 10 : 1;
+                const stepAmount = step * scrollUnits * multiplier;
+                newValue = numValue + direction * stepAmount;
+                // Round to reasonable precision (max 3 decimal places)
+                newValue = Math.round(newValue * 1000) / 1000;
+            } else {
+                const scrollUnits = Math.abs(e.deltaY) > 50 ? 10 : 1;
+                newValue = Math.round(numValue + direction * step * scrollUnits * multiplier);
+            }
+
+            // Preserve original format: if it was an integer (no decimal in input), keep as integer
+            const wasInteger = !value.includes('.') && !value.includes('e') && !value.includes('E');
+            const newValueStr = wasInteger ? String(newValue) : String(newValue);
+
+            // Replace the number in the code
+            codeArea.value = codeArea.value.substring(0, start) + newValueStr + codeArea.value.substring(end);
+
+            // Place cursor after the changed number
+            const newCursorPos = start + newValueStr.length;
+            codeArea.selectionStart = codeArea.selectionEnd = newCursorPos;
+
+            updateLineNumbers();
+            renderPreview();
+
+            e.preventDefault();
+        });
+
         // --- Copy button ---
         copyBtn.addEventListener('click', async () => {
             const text = codeArea.value.trim();
