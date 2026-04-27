@@ -378,6 +378,11 @@
             background: #ffffff;
             border-color: #ffffff;
         }
+        .preview-bg-btn.active {
+            background: #4A90D9;
+            border-color: #4A90D9;
+            color: white;
+        }
 
         .preview-area {
             flex: 1;
@@ -695,7 +700,13 @@
                 <span class="preview-header-dot"></span>
                 <span>实时预览</span>
                 <div class="toolbar-spacer"></div>
-                <button class="preview-bg-btn dark" id="previewBgBtn" title="切换预览背景">
+                <button class="preview-bg-btn" id="toggleAnchorsBtn" title="显示锚点（Ctrl+Q）">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="2"/>
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                    </svg>
+                </button>
+                <button class="preview-bg-btn dark" id="previewBgBtn" title="切换预览背景（Ctrl+L）">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="2"/>
                         <path d="M3 9h18"/>
@@ -934,6 +945,12 @@
                 e.preventDefault();
                 const btn = document.getElementById('previewBgBtn');
                 if (btn) btn.click();
+            }
+
+            // Ctrl+Q: toggle anchor dots visibility
+            if (e.ctrlKey && e.key === 'q') {
+                e.preventDefault();
+                toggleAnchors();
             }
 
             // Ctrl+/ toggle comment on current line
@@ -1507,6 +1524,37 @@
             applyTheme(isLight);
         });
 
+        // --- Toggle anchor dots visibility ---
+        let showAnchors = false; // 默认不显示锚点
+        let anchorDotsHidden = true; // 锚点是否被隐藏
+
+        function setAnchorDotsVisibility(visible) {
+            showAnchors = visible;
+            const btn = document.getElementById('toggleAnchorsBtn');
+            const dotsLayer = getSvgDotsLayer();
+            if (btn) {
+                if (visible) {
+                    btn.classList.add('active');
+                    btn.title = '隐藏锚点（Ctrl+Q）';
+                } else {
+                    btn.classList.remove('active');
+                    btn.title = '显示锚点（Ctrl+Q）';
+                }
+            }
+            if (dotsLayer) {
+                const dots = dotsLayer.querySelectorAll('.snap-dot');
+                dots.forEach(dot => { dot.style.display = visible ? '' : 'none'; });
+            }
+        }
+
+        function toggleAnchors() {
+            setAnchorDotsVisibility(!showAnchors);
+        }
+
+        // 初始化锚点按钮状态
+        document.getElementById('toggleAnchorsBtn').addEventListener('click', toggleAnchors);
+        setAnchorDotsVisibility(false);
+
         // --- Preview bg toggle button ---
         const previewBgBtn = document.getElementById('previewBgBtn');
         let isDarkBg = true;
@@ -1963,6 +2011,7 @@
                 dot.className = 'snap-dot';
                 dot.style.left = (offsetX + (p.x - vb.x) * scaleX) + 'px';
                 dot.style.top = (offsetY + (p.y - vb.y) * scaleY) + 'px';
+                dot.style.display = showAnchors ? '' : 'none';
                 dot.dataset.svgX = p.x;
                 dot.dataset.svgY = p.y;
                 dot.dataset.type = p.type;
@@ -2021,6 +2070,7 @@
             const dots = getSvgDotsLayer()?.querySelectorAll('.snap-dot') || [];
 
             for (const dot of dots) {
+                if (dot.style.display === 'none') continue; // 跳过隐藏的锚点
                 const dx = parseFloat(dot.dataset.svgX);
                 const dy = parseFloat(dot.dataset.svgY);
                 const dist = Math.sqrt((svgX - dx) ** 2 + (svgY - dy) ** 2);
