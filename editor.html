@@ -125,6 +125,14 @@
             transition: background 0.15s, border-color 0.15s;
             font-family: inherit;
             white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-icon {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
         }
         .toolbar-btn:hover { background: var(--btn-bg-hover); border-color: #555; }
 
@@ -659,8 +667,16 @@
     <div class="transform-toolbar" id="transformToolbar">
         <span class="toolbar-label">快速插入</span>
         <button class="toolbar-btn white-bg-btn" id="whiteBgBtn">白色背景</button>
-        <button class="toolbar-btn" id="insertRotateBtn" title="在光标位置插入旋转 transform">旋转</button>
-        <button class="toolbar-btn" id="insertTranslateBtn" title="在光标位置插入平移 transform">平移</button>
+        <button class="toolbar-btn" id="insertRotateBtn" title="在光标位置插入旋转 transform"><img src="icon/旋转.svg" class="btn-icon">旋转</button>
+        <button class="toolbar-btn" id="insertTranslateBtn" title="在光标位置插入平移 transform"><img src="icon/平移.svg" class="btn-icon">平移</button>
+        <div class="toolbar-sep"></div>
+        <button class="toolbar-btn" id="insertItalicBtn" title="在光标位置插入斜体"><img src="icon/斜体.svg" class="btn-icon">斜体</button>
+        <button class="toolbar-btn" id="insertBoldBtn" title="在光标位置插入加粗"><img src="icon/加粗.svg" class="btn-icon">加粗</button>
+        <button class="toolbar-btn" id="insertDashedBtn" title="在光标位置插入虚线"><img src="icon/虚线.svg" class="btn-icon">虚线</button>
+        <div class="toolbar-sep"></div>
+        <button class="toolbar-btn" id="insertPathBtn" title="在光标位置下一行插入弧线"><img src="icon/弧线.svg" class="btn-icon">弧线</button>
+        <button class="toolbar-btn" id="insertCircleBtn" title="在光标位置下一行插入圆形"><img src="icon/圆.svg" class="btn-icon">圆</button>
+        <button class="toolbar-btn" id="insertLineBtn" title="在光标位置下一行插入直线"><img src="icon/直线.svg" class="btn-icon">直线</button>
     </div>
 
     <div class="search-bar" id="searchBar" style="display:none;">
@@ -1031,22 +1047,26 @@
 
             // Determine step size: if value has a decimal point, use 0.1; otherwise use 1
             const isFloat = value.includes('.') || value.includes('e') || value.includes('E');
-            const step = isFloat ? 0.1 : 1;
 
             // Calculate new value
             const direction = e.deltaY < 0 ? 1 : -1;
-            const multiplier = e.shiftKey ? 5 : 1;
+            const scrollUnits = Math.abs(e.deltaY) > 50 ? 10 : 1;
             let newValue;
-            if (isFloat) {
-                // For floats, multiply by step magnitude based on scroll amount
-                const scrollUnits = Math.abs(e.deltaY) > 50 ? 10 : 1;
-                const stepAmount = step * scrollUnits * multiplier;
+            if (e.ctrlKey) {
+                // Ctrl + wheel: slow fine-grained control with 0.5 step
+                const stepAmount = 0.5 * scrollUnits;
                 newValue = numValue + direction * stepAmount;
-                // Round to reasonable precision (max 3 decimal places)
-                newValue = Math.round(newValue * 1000) / 1000;
+                newValue = Math.round(newValue * 10) / 10;
             } else {
-                const scrollUnits = Math.abs(e.deltaY) > 50 ? 10 : 1;
-                newValue = Math.round(numValue + direction * step * scrollUnits * multiplier);
+                const step = isFloat ? 0.1 : 1;
+                const multiplier = e.shiftKey ? 5 : 1;
+                if (isFloat) {
+                    const stepAmount = step * scrollUnits * multiplier;
+                    newValue = numValue + direction * stepAmount;
+                    newValue = Math.round(newValue * 1000) / 1000;
+                } else {
+                    newValue = Math.round(numValue + direction * step * scrollUnits * multiplier);
+                }
             }
 
             // Preserve original format: if it was an integer (no decimal in input), keep as integer
@@ -1233,6 +1253,88 @@
             updateLineNumbers();
             renderPreview();
             codeArea.focus();
+        });
+
+        // --- Insert italic ---
+        document.getElementById('insertItalicBtn').addEventListener('click', () => {
+            const textToInsert = ' font-style="italic" ';
+            const start = codeArea.selectionStart;
+            const end = codeArea.selectionEnd;
+            codeArea.setRangeText(textToInsert, start, end, 'end');
+            updateLineNumbers();
+            renderPreview();
+            codeArea.focus();
+        });
+
+        // --- Insert bold ---
+        document.getElementById('insertBoldBtn').addEventListener('click', () => {
+            const textToInsert = ' font-weight="bold" ';
+            const start = codeArea.selectionStart;
+            const end = codeArea.selectionEnd;
+            codeArea.setRangeText(textToInsert, start, end, 'end');
+            updateLineNumbers();
+            renderPreview();
+            codeArea.focus();
+        });
+
+        // --- Insert dashed stroke ---
+        document.getElementById('insertDashedBtn').addEventListener('click', () => {
+            const textToInsert = ' stroke-dasharray="6,6" ';
+            const start = codeArea.selectionStart;
+            const end = codeArea.selectionEnd;
+            codeArea.setRangeText(textToInsert, start, end, 'end');
+            updateLineNumbers();
+            renderPreview();
+            codeArea.focus();
+        });
+
+        // --- Insert path arc (on next line of current cursor row) ---
+        document.getElementById('insertPathBtn').addEventListener('click', () => {
+            const cursorPos = codeArea.selectionStart;
+            const text = codeArea.value;
+            // Find the next newline starting from cursor position
+            const nextNL = text.indexOf('\n', cursorPos);
+            const insertX = nextNL === -1 ? text.length : nextNL;
+            const insertText = (insertX > 0 && text[insertX - 1] !== '\n' ? '\n' : '') +
+                '    <path d="M50,150 A100,100 0 0 1 250,150"  transform="translate(0,0)" stroke="black" stroke-width="2" fill="none" />\n';
+            codeArea.value = text.slice(0, insertX) + insertText + text.slice(insertX);
+            updateLineNumbers();
+            renderPreview();
+            codeArea.focus();
+            const newPos = insertX + insertText.length - 1;
+            codeArea.setSelectionRange(newPos, newPos);
+        });
+
+        // --- Insert circle (on next line of current cursor row) ---
+        document.getElementById('insertCircleBtn').addEventListener('click', () => {
+            const cursorPos = codeArea.selectionStart;
+            const text = codeArea.value;
+            const nextNL = text.indexOf('\n', cursorPos);
+            const insertX = nextNL === -1 ? text.length : nextNL;
+            const insertText = (insertX > 0 && text[insertX - 1] !== '\n' ? '\n' : '') +
+                '    <circle cx="50" cy="50" r="20"  transform="translate(0,0)" stroke="black" stroke-width="2" fill="none" />\n';
+            codeArea.value = text.slice(0, insertX) + insertText + text.slice(insertX);
+            updateLineNumbers();
+            renderPreview();
+            codeArea.focus();
+            const newPos = insertX + insertText.length - 1;
+            codeArea.setSelectionRange(newPos, newPos);
+        });
+
+        // --- Insert straight line (on next line of current cursor row) ---
+        document.getElementById('insertLineBtn').addEventListener('click', () => {
+            const cursorPos = codeArea.selectionStart;
+            const text = codeArea.value;
+            const nextNL = text.indexOf('\n', cursorPos);
+            const insertX = nextNL === -1 ? text.length : nextNL;
+            const insertText = (insertX > 0 && text[insertX - 1] !== '\n' ? '\n' : '') +
+                '    <path d="M30 75 L270 75"  transform="translate(0,0)" stroke="black" stroke-width="3" fill="none"/>\n';
+            codeArea.value = text.slice(0, insertX) + insertText + text.slice(insertX);
+            updateLineNumbers();
+            renderPreview();
+            codeArea.focus();
+            const newPos = insertX + insertText.length - 1;
+            codeArea.setSelectionRange(newPos, newPos);
         });
 
         // --- Resizer ---
