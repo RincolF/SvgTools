@@ -806,9 +806,17 @@
             renderImage(raw.trim());
         }
 
+        function sanitizeSvgMarkup(svgCode) {
+            return String(svgCode || '')
+                .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
+                .replace(/<script\b[^>]*\/?>/gi, '')
+                .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+                .replace(/(href|xlink:href)\s*=\s*("|')\s*(?:javascript|vbscript):[\s\S]*?\2/gi, '$1=$2#$2');
+        }
+
         function renderSvg(svgText) {
-            // Sanitize: remove script tags for safety
-            const safe = svgText.replace(/<script[\s\S]*?<\/script>/gi, '');
+            // Sanitize: strip scripts, inline event handlers, and javascript: URLs
+            const safe = sanitizeSvgMarkup(svgText);
 
             const blob = new Blob([safe], { type: 'image/svg+xml' });
             const url = URL.createObjectURL(blob);
@@ -1408,7 +1416,7 @@
                 }
                 const serializer = new XMLSerializer();
                 const svgStr = serializer.serializeToString(svgEl);
-                const safe = svgStr.replace(/<script[\s\S]*?<\/script>/gi, '');
+                const safe = sanitizeSvgMarkup(svgStr);
                 const blob = new Blob([safe], { type: 'image/svg+xml' });
                 dataUrl = URL.createObjectURL(blob);
             } else {

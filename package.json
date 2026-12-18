@@ -1,12 +1,34 @@
 {
-  "name": "svg-save-tool",
-  "version": "1.0.0",
-  "author": "SVG Tools",
-  "description": "SVG 图片保存工具",
+  "name": "svg-tools",
+  "version": "1.1.0",
+  "author": "RincolF",
+  "license": "MIT",
+  "description": "Cross-platform Electron workbench for Image-to-SVG visual comparison, live SVG editing, and structured dataset export.",
   "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RincolF/SvgTools.git"
+  },
+  "homepage": "https://github.com/RincolF/SvgTools#readme",
+  "bugs": {
+    "url": "https://github.com/RincolF/SvgTools/issues"
+  },
+  "keywords": [
+    "svg",
+    "svg-editor",
+    "electron",
+    "desktop-app",
+    "visual-diff",
+    "image-to-svg",
+    "developer-tools"
+  ],
   "scripts": {
     "start": "electron . --disable-web-security --allow-file-access-from-files",
+    "lint": "node --check main.js preload.js src/core.js test/core.test.js scripts/check-html-scripts.js && node scripts/check-html-scripts.js",
+    "test": "node --test",
     "build": "electron-builder --win --dir",
+    "build:mac": "electron-builder --mac --dir",
+    "build:linux": "electron-builder --linux --dir",
     "dist": "electron-builder --win"
   },
   "dependencies": {},
@@ -15,22 +37,36 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.svgtools.save",
-    "productName": "SVG图片工具",
+    "appId": "com.rincolf.svgtools",
+    "productName": "SvgTools",
     "directories": {
       "output": "dist"
     },
     "files": [
       "**/*",
       "!dist/**",
+      "!test/**",
+      "!.github/**",
       "!node_modules/.cache/**"
     ],
     "win": {
       "target": [
         {
           "target": "dir",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
+      ]
+    },
+    "mac": {
+      "target": [
+        "dir"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
       ]
     }
   }

@@ -2,6 +2,14 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const {
+  isAllowedExternalUrl,
+  resolveSafeFolderPath,
+  getMimeType,
+  decodeDataUrlBase64,
+  sanitizeExtension,
+  getChromeCandidates
+} = require('./src/core');
 
 let mainWindow;
 let isAlwaysOnTop = false;
@@ -75,6 +83,10 @@ app.on('activate', () => {
   }
 });
 
+ipcMain.handle('get-default-path', () => {
+  return app.getPath('desktop');
+});
+
 ipcMain.handle('open-editor', () => {
   createEditorWindow();
 });
@@ -86,28 +98,33 @@ ipcMain.handle('toggle-always-on-top', () => {
 });
 
 ipcMain.handle('open-url', (event, url, forceChrome) => {
+  if (!isAllowedExternalUrl(url)) {
+    return { success: false, error: 'Unsupported URL protocol' };
+  }
+  const safeUrl = url.trim();
   if (forceChrome) {
-    const chromePaths = [
-      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
-    ];
-    let chromeExe = null;
-    for (const p of chromePaths) {
-      if (fs.existsSync(p)) { chromeExe = p; break; }
-    }
+    const chromeExe = getChromeCandidates(process.platform).find((p) => fs.existsSync(p));
     if (chromeExe) {
-      spawn(chromeExe, [url], { detached: true, stdio: 'ignore' }).unref();
+      spawn(chromeExe, [safeUrl], { detached: true, stdio: 'ignore' }).unref();
     } else {
-      shell.openExternal(url);
+      shell.openExternal(safeUrl);
     }
   } else {
-    shell.openExternal(url);
+    shell.openExternal(safeUrl);
   }
+  return { success: true };
 });
 
-ipcMain.handle('open-folder', async (event, folderPath) => {
-  if (!fs.existsSync(folderPath)) return;
-  shell.openPath(folderPath);
+ipcMain.handle('open-folder', async (event, folderPath, subFolder) => {
+  try {
+    const targetPath = subFolder != null && String(subFolder).trim() !== ''
+      ? resolveSafeFolderPath(folderPath, subFolder)
+      : folderPath;
+    if (!targetPath || !fs.existsSync(targetPath)) return;
+    await shell.openPath(targetPath);
+  } catch (_) {
+    // Ignore invalid folder paths safely
+  }
 });
 
 ipcMain.handle('select-path', async () => {
@@ -125,13 +142,7 @@ ipcMain.handle('read-file', async (event, filePath) => {
       return { success: true, isDirectory: true, filePath };
     }
     const data = fs.readFileSync(filePath);
-    const ext = path.extname(filePath).slice(1).toLowerCase();
-    const mimeMap = {
-      'jpg': 'image/jpeg', 'jpeg': 'image/jpeg',
-      'png': 'image/png', 'gif': 'image/gif',
-      'webp': 'image/webp', 'bmp': 'image/bmp'
-    };
-    const mime = mimeMap[ext] || 'application/octet-stream';
+    const mime = getMimeType(filePath);
     const fileName = path.basename(filePath);
     return {
       success: true,
@@ -146,23 +157,23 @@ ipcMain.handle('read-file', async (event, filePath) => {
   }
 });
 
-ipcMain.handle('save-files', async (event, { basePath, folderName, leftImage, rightImage, svgText, leftOriginalPath, rightOriginalPath }) => {
+ipcMain.handle('save-files', async (event, { basePath, folderName, leftImage, rightImage, svgText }) => {
   try {
-    const folderPath = path.join(basePath, folderName);
+    const folderPath = resolveSafeFolderPath(basePath, folderName);
     if (!fs.existsSync(folderPath)) {
       fs.mkdirSync(folderPath, { recursive: true });
     }
     if (leftImage) {
-      const leftExt = path.extname(leftImage.name);
-      const leftData = Buffer.from(leftImage.data.replace(/^data:image\/\w+;base64,/, ''), 'base64');
+      const leftExt = sanitizeExtension(leftImage.name, '.png');
+      const leftData = decodeDataUrlBase64(leftImage.data);
       fs.writeFileSync(path.join(folderPath, `原图${leftExt}`), leftData);
     }
     if (rightImage) {
-      const rightExt = path.extname(rightImage.name);
-      const rightData = Buffer.from(rightImage.data.replace(/^data:image\/\w+;base64,/, ''), 'base64');
+      const rightExt = sanitizeExtension(rightImage.name, '.png');
+      const rightData = decodeDataUrlBase64(rightImage.data);
       fs.writeFileSync(path.join(folderPath, `svg渲染图${rightExt}`), rightData);
     }
-        if (svgText && svgText.trim()) {
+    if (svgText && svgText.trim()) {
       fs.writeFileSync(path.join(folderPath, 'svg.txt'), svgText, 'utf8');
     }
     return { success: true, folderPath };
@@ -173,7 +184,10 @@ ipcMain.handle('save-files', async (event, { basePath, folderName, leftImage, ri
 
 ipcMain.handle('delete-file', async (event, filePath) => {
   try {
-    if (fs.existsSync(filePath)) {
+    if (typeof filePath !== 'string' || !filePath.trim()) {
+      return { success: false, error: '无效的文件路径' };
+    }
+    if (fs.existsSync(filePath) && fs.lstatSync(filePath).isFile()) {
       fs.unlinkSync(filePath);
       return { success: true };
     }

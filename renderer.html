@@ -777,8 +777,7 @@
 
     <script>
         // --- State ---
-        const DESKTOP_PATH = 'C:\\Users\\24174\\Desktop';
-        let selectedPath = DESKTOP_PATH;
+        let selectedPath = '';
         let leftImageData = null;
         let rightImageData = null;
         let leftOriginalPath = '';
@@ -881,9 +880,8 @@
         document.getElementById('geminiBtn').addEventListener('click', () => {
             window.electronAPI.openUrl('https://gemini.google.com/app', true);
             const folderNum = parseInt(folderNumberInput.value) || 1;
-            if (folderNum > 1) {
-                const folderPath = selectedPath + '\\' + (folderNum - 1);
-                window.electronAPI.openFolder(folderPath);
+            if (folderNum > 1 && selectedPath) {
+                window.electronAPI.openFolder(selectedPath, String(folderNum - 1));
             }
         });
 
@@ -891,9 +889,8 @@
         document.getElementById('doubaoBtn').addEventListener('click', () => {
             window.electronAPI.openUrl('https://www.doubao.com/chat', false);
             const folderNum = parseInt(folderNumberInput.value) || 1;
-            if (folderNum > 1) {
-                const folderPath = selectedPath + '\\' + (folderNum - 1);
-                window.electronAPI.openFolder(folderPath);
+            if (folderNum > 1 && selectedPath) {
+                window.electronAPI.openFolder(selectedPath, String(folderNum - 1));
             }
         });
         document.getElementById('openEditorBtn').addEventListener('click', () => {
@@ -967,10 +964,17 @@
             if (result) setPath(result);
         });
 
-        // Initialize path display to desktop
-        pathInput.value = selectedPath;
-        pathWrapper.classList.add('has-path');
-        updateSaveButton();
+        // Initialize path display to the OS desktop directory via main process
+        (async () => {
+            try {
+                const defaultPath = await window.electronAPI.getDefaultPath();
+                if (defaultPath) {
+                    setPath(defaultPath);
+                    return;
+                }
+            } catch (_) {}
+            updateSaveButton();
+        })();
 
         // --- Folder number ---
         increaseBtn.addEventListener('click', () => {
