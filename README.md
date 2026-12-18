@@ -1,123 +1,139 @@
-# SVG 图片保存工具
+# SvgTools
 
-一个基于 Electron 的桌面工具，用于批量管理图片、对比 SVG 渲染效果，并将素材保存为结构化的文件夹。
+**Cross-platform Electron desktop workbench for Image-to-SVG visual comparison, live SVG code editing, and structured dataset curation.**
 
----
+[![CI](https://github.com/RincolF/SvgTools/actions/workflows/ci.yml/badge.svg)](https://github.com/RincolF/SvgTools/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Electron](https://img.shields.io/badge/Electron-33-47848F.svg)](https://www.electronjs.org/)
 
-## 功能概览
-
-### 主窗口 — SVG 保存工具
-
-| 功能 | 说明 |
-|---|---|
-| **路径选择** | 选择保存目录，并可通过编号字段自动递增文件夹名称 |
-| **图片库** | 批量导入图片，支持拖拽排序，可从库中拖入左侧/右侧区域 |
-| **左图区** | 放置"原图"（参考效果） |
-| **右图区** | 放置"SVG 渲染图"（实际生成的 SVG 效果） |
-| **SVG 文本** | 粘贴 SVG 代码（支持 Ctrl+V 优先读取剪贴板图片或文本） |
-| **一键保存** | 在指定路径下创建编号文件夹，同时保存：原图、svg渲染图、svg.txt |
-| **快捷 AI 按钮** | 豆包、Gemini 一键打开，提示词一键复制 |
-| **窗口置顶** | 📌 按钮切换窗口置顶 |
-
-### 编辑器窗口 — SVG 代码编辑器
-
-| 功能 | 说明 |
-|---|---|
-| **实时预览** | 代码编辑与预览左右分栏，150ms 防抖自动更新 |
-| **行号显示** | 同步滚动的行号列 |
-| **代码格式化** | 一键 XML 缩进格式化 |
-| **插入模板** | 插入标准 `<svg>` 模板 |
-| **行注释** | `Ctrl+/` 切换当前行 HTML 注释 |
-| **搜索高亮** | `Ctrl+F` 搜索代码，所有匹配项淡黄背景提示，当前项亮黄背景标识，支持 Enter/按钮跳转上一个/下一个 |
-| **截图复制** | 将 SVG/图片预览复制为 PNG 到剪贴板 |
-| **安全处理** | 自动移除 `<script>` 标签，防止 XSS |
-| **可调宽度** | 拖拽分隔条自由调整编辑/预览区比例 |
+English | [简体中文](README.zh-CN.md)
 
 ---
 
-## 快速开始
+## Why SvgTools?
 
-### 安装依赖
+When designing vector graphics or iterating on **Image-to-SVG generation** (for example, evaluating or repairing SVG output from multimodal LLMs), the tight feedback loop usually involves juggling a browser preview, a code editor, a screenshot tool, and dozens of numbered folders.
+
+**SvgTools** combines those steps into one lightweight desktop workbench:
+
+- **Visual Diff & Batch Curation (`renderer.html`)**: Import a batch of images into an in-app library, drag-and-drop reference vs. rendered SVG images side by side, paste SVG source code (with automatic Markdown fence cleanup), and export cleanly numbered sample folders (`reference image`, `rendered SVG image`, and `svg.txt`) with one click.
+- **Built-in Live SVG Editor (`editor.html`)**: Split-pane code editor with synchronized line numbers, 150ms debounced live preview, pan/zoom & anchor overlay, XML formatting, `Ctrl+/` comment toggling, `Ctrl+F` highlighted search, visual SVG helpers, and one-click PNG screenshot copy to clipboard.
+- **Iterative AI-Assisted Workflow**: Pin the workbench on top (`Always on Top`), copy structured repair prompts with one click, and launch web AI assistants alongside the latest exported sample folder.
+
+---
+
+## Key Features
+
+### Main Workbench (Comparison & Structured Export)
+
+| Capability | Description |
+| --- | --- |
+| **OS-Native Output Directory** | Automatically defaults to the OS Desktop path via Electron main process (`Windows`, `macOS`, `Linux`) with one-click directory picker and auto-incrementing folder numbers. |
+| **Image Library & Drag-and-Drop** | Batch-import images, reorder thumbnails, paste directly from clipboard (`Ctrl/Cmd+V`), and drag into the **Reference** or **SVG Render** slots. |
+| **One-Click Structured Save** | Writes each pair (`原图.<ext>`, `svg渲染图.<ext>`, `svg.txt`) into an isolated numbered directory with path-traversal protection. |
+| **Always-on-Top & Themes** | Toggle window pinning (`📌`) and light/dark themes to keep the tool alongside browsers or editors. |
+
+### Split-Pane SVG Code Editor
+
+| Capability | Description |
+| --- | --- |
+| **Live Preview (150ms Debounce)** | Instant SVG rendering with zoom, pan, anchor visualization, and draggable split-pane divider. |
+| **Code Ergonomics** | Synchronized line numbers, one-click XML indentation formatter, `<svg>` starter template, `Ctrl+/` line comment toggle, and `Ctrl+F` multi-match highlight & jump navigation. |
+| **Clipboard PNG Export** | Rasterize the rendered SVG preview directly to PNG and copy it to the system clipboard. |
+| **XSS-Safe SVG Sanitization** | Strips `<script>` blocks, inline `on*=` event handlers, and `javascript:`/`vbscript:` links before rendering or rasterizing untrusted SVG input. |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) `>= 18` (Node `20+` recommended)
+- `npm`
+
+### Install & Run
 
 ```bash
+git clone https://github.com/RincolF/SvgTools.git
+cd SvgTools
 npm install
-```
-
-### 开发运行
-
-```bash
 npm start
 ```
 
-### 构建
+### Lint & Test
+
+SvgTools uses Node's built-in test runner (`node:test`) with zero external test dependencies:
 
 ```bash
-# 构建未打包目录（快速）
+npm run lint
+npm test
+```
+
+### Build Desktop Packages
+
+```bash
+# Windows (unpacked directory)
 npm run build
 
-# 构建完整 Windows 安装包
+# Windows (installer)
 npm run dist
+
+# macOS (unpacked app bundle)
+npm run build:mac
+
+# Linux (AppImage)
+npm run build:linux
 ```
 
-构建产物输出到 `dist/` 目录。
+Packaged artifacts are written to `dist/`. See [打包说明.md](打包说明.md) for mirror tips in restricted network environments.
 
 ---
 
-## 项目结构
+## Architecture
 
-```
+```text
 SvgTools/
-├── main.js        # Electron 主进程
-│                    窗口管理、IPC 处理器（文件读写、对话框、系统调用）
-├── preload.js     # 预加载脚本
-│                    通过 contextBridge 向渲染进程暴露安全的 API
-├── renderer.html  # 主窗口（SVG 保存工具界面）
-│                    约 1160 行，内嵌 CSS 和 JS
-├── editor.html    # 编辑器窗口（SVG 代码编辑器）
-│                    约 1124 行，深色主题，内嵌 CSS 和 JS
-├── package.json   # 项目配置与依赖
-├── doubao.png      # 豆包快捷入口图标
-└── gemini.png      # Gemini 快捷入口图标
+├── main.js                   # Electron main process, window lifecycle, hardened IPC handlers
+├── preload.js                # contextBridge API exposed to renderer & editor windows
+├── src/
+│   └── core.js               # Pure cross-platform helpers (URL/path guards, MIME, base64, SVG sanitizer)
+├── renderer.html             # Main workbench UI (image library, side-by-side comparison, batch export)
+├── editor.html               # Split-pane SVG code editor & live preview window
+├── icon/                     # Vector toolbar icons for the SVG editor
+├── test/
+│   └── core.test.js          # Zero-dependency unit tests (node:test)
+└── .github/workflows/ci.yml  # Cross-platform CI (Ubuntu, macOS, Windows)
 ```
 
 ---
 
-## 技术架构
+## Security & Hardening
 
-```
-┌─────────────────────────────────────────┐
-│ main.js（主进程）                        │
-│  - 窗口管理（主窗口 960×720 / 编辑器 1200×800）│
-│  - IPC 处理器：文件读写、目录选择、删除、外部链接│
-└──────────────┬──────────────────────────┘
-               │ contextBridge（安全桥接）
-┌──────────────▼──────────────────────────┐
-│ preload.js（预加载脚本）                 │
-│  selectPath / readFile / saveFiles     │
-│  deleteFile / openEditor               │
-│  toggleAlwaysOnTop / openUrl           │
-└──────────────┬──────────────────────────┘
-               │
-    ┌──────────┴──────────┐
-    ▼                     ▼
-renderer.html          editor.html
-|· 图片库管理            · 代码编辑 + 实时预览
-· 对比图展示            · 格式化 / 注释 / 模板 / 搜索高亮
-· 快捷 AI 入口          · SVG 截图复制到剪贴板
-```
+- **Process Isolation**: `contextIsolation: true` and `nodeIntegration: false` across both main and editor windows; all filesystem/OS actions go through `preload.js`.
+- **Navigation Guards**: External window navigation is blocked via `will-navigate` and `setWindowOpenHandler`.
+- **IPC Input Validation**:
+  - `open-url` permits `http:` and `https:` URLs only (`isAllowedExternalUrl`).
+  - `save-files` and `open-folder` validate child folder names to prevent directory traversal (`resolveSafeFolderPath`).
+  - `delete-file` verifies the target is a regular file (`lstatSync().isFile()`).
+- **SVG Sanitization**: Untrusted SVG markup is stripped of `<script>` tags, inline event attributes (`on*=`), and `javascript:`/`vbscript:` hrefs prior to preview and PNG export.
+
+To report a security vulnerability, please follow [SECURITY.md](SECURITY.md).
 
 ---
 
-## 安全说明
+## Roadmap
 
-- `contextIsolation: true` + `nodeIntegration: false`，通过 preload.js 安全桥接
-- 编辑器自动移除 `<script>` 标签，防止 SVG 代码执行恶意脚本
-- 禁止窗口导航到外部 URL（`will-navigate` 拦截）
+- [ ] Configurable output filenames & export presets (English/custom templates, JSON metadata manifest)
+- [ ] Optional pixel-diff & overlay slider between reference image and rendered SVG
+- [ ] Full English/Chinese UI language switcher inside the app
+- [ ] Automated cross-platform release artifacts via GitHub Actions
 
 ---
 
-## 提示词快捷复制
+## Contributing
 
-点击"提示词"按钮，复制以下内容到剪贴板：
+Contributions, bug reports, and feature requests are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
-> 原图是我想要达到的效果，svg.txt是我根据原图写的svg代码。现在渲染的效果是不对的，我需要你仔细观察原图并修改代码，使得修改后的代码的渲染的效果和原图一致。注意，你的代码内需要有注释，告诉我各行代码是svg图里的哪部分。
+## License
+
+Released under the [MIT License](LICENSE).
